@@ -75,11 +75,13 @@ Use or create a connection with these initial read-only settings.
 Click **Grant access**, inspect the saved connection, then run your first reads:
 
 ```bash
-ubi-biologics-cli platform_whoami
+ubi-biologics-cli get_account '{"require_login":true}'
 ubi-biologics-cli list_projects
 ```
 
-Expect JSON describing the verified grant and only the authorized Project.
+Check that `get_account` returns `mode: authenticated` and an `identity.status`
+of `available`. Check the saved grant in **AI connections**. `list_projects`
+should return only the authorized Project.
 Discover available tools with `ubi-biologics-cli tools`. See the
 [connection guide](docs/connect-cli.md) for account alignment, renewal and logout.
 The two-action read grant does not authorize scientific previews or submissions.

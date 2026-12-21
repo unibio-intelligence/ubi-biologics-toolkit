@@ -33,10 +33,14 @@ Remove the form's other default actions before saving. Inspect the saved card,
 then run your first reads and discover available commands.
 
 ```bash
-ubi-biologics-cli platform_whoami
+ubi-biologics-cli get_account '{"require_login":true}'
 ubi-biologics-cli list_projects
 ubi-biologics-cli tools
 ```
+
+`get_account` should show authenticated mode and available identity. Confirm
+the saved grant in **AI connections** and check that `list_projects` returns
+only the authorized Project.
 
 If those reads return `agent_grant_required`, check the saved connection's
 account, exact client ID and service. `doctor` checks transport/discovery and

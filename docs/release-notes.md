@@ -6,12 +6,15 @@
   REST identity response includes optional workspace context, and usage-plan limits
   include an optional monthly GPU scientific-job allowance. The SDK still covers
   the same 25 paths and 29 operations.
+- The generated SDKs expect `credits` on Job and Run submission responses.
+  Job responses also include queue status when provided by the platform.
 - Explain how to reach the native CLI's Agent Studio grant form from a personal
   workspace and which accounts have access to the form.
+- Use `get_account` and `list_projects` in the CLI quickstarts to check sign-in
+  and project access.
 - Expose the optional case-insensitive exact project-name filter in both SDKs.
 - Enforce local Job wait limits during progress streams that contain only keepalive
   messages. Local timeouts still leave the durable Job available to resume.
-
 - Keep client-generated Job polling delays within the configured limit after jitter.
 
 ## v0.1.0-alpha.1

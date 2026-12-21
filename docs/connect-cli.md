@@ -49,14 +49,15 @@ its own client ID; the Codex and ChatGPT client IDs describe different clients.
 Verify the saved connection through the CLI:
 
 ```bash
-ubi-biologics-cli platform_whoami
+ubi-biologics-cli get_account '{"require_login":true}'
 ubi-biologics-cli list_projects
 ```
 
-Identity should report `verified_mcp_grant`, read permission, the exact client
-and service above, your chosen Project and a zero-credit budget. Project listing
-must stay within that scope. Scientific preview and submission require separate
-execution consent; the read connection does not permit paid work.
+In `get_account`, check that `mode` is `authenticated` and `identity.status` is
+`available`. In **AI connections**, check the saved grant for read permission,
+the exact client and service above, your chosen Project and a zero-credit budget.
+`list_projects` should return only that Project. Scientific preview and
+submission require separate execution consent.
 
 ## Resolve connection errors
 
@@ -73,7 +74,7 @@ choose the intended account in its browser login and reconnect:
 ```bash
 ubi-biologics-cli logout --forget-local
 ubi-biologics-cli login
-ubi-biologics-cli platform_whoami
+ubi-biologics-cli get_account '{"require_login":true}'
 ```
 
 `--forget-local` removes only this resource/client's local saved credentials;
