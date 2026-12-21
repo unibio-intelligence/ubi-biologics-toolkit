@@ -19,9 +19,17 @@ checks the hosted connection and tool discovery.
 
 ## Grant read access
 
-Open [AI connections](https://biologics.unibiointelligence.com/agent-studio) in
-the same account. Inspect an existing connection before creating another one.
-For an initial read check, use these settings:
+In the same account, open
+[Agent Studio](https://biologics.unibiointelligence.com/agent-studio?advanced=1),
+select the Organization that owns your Project, and open **AI connections**.
+Creating a connection there requires owner or administrator access to that
+Organization. Personal workspaces can redirect to **Connected apps**, whose
+assistant profiles are for Codex, ChatGPT, and Claude Code. If the redirect
+persists or the grant form is unavailable, contact [support](support.md) to
+confirm native CLI access for your account.
+
+Inspect an existing native CLI connection before creating another one. Use
+these settings for an initial read check.
 
 | Setting | Value |
 | --- | --- |

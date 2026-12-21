@@ -27,12 +27,12 @@ you are authorized to use and copy its ID from the Project page URL.
 | TypeScript | Node 22+ and npm | A product REST credential authorized for the Project |
 
 The CLI/Python commands use the versioned source checkout below. TypeScript can
-install its built tarball directly from the [GitHub release](https://github.com/unibio-intelligence/ubi-biologics-toolkit/releases/tag/v0.1.0-alpha.1).
+install its built tarball directly from the [GitHub release](https://github.com/unibio-intelligence/ubi-biologics-toolkit/releases/tag/v0.1.0-alpha.2).
 The shell commands use macOS/Linux paths; Windows Python environments use
 `Scripts/python.exe` in place of `bin/python`.
 
 ```bash
-git clone --branch v0.1.0-alpha.1 --depth 1 \
+git clone --branch v0.1.0-alpha.2 --depth 1 \
   https://github.com/unibio-intelligence/ubi-biologics-toolkit.git
 cd ubi-biologics-toolkit
 ```
@@ -53,9 +53,13 @@ in the OS keyring. If your shell cannot find `ubi-biologics-cli`, run
 `uv tool update-shell` and open a new terminal. `doctor` checks the connection;
 Project access requires the next step as well.
 
-In the **same Ubi account**, open [AI connections](https://biologics.unibiointelligence.com/agent-studio).
-Select the **Organization that owns your Project** before configuring access.
-Use or create a connection with these initial read-only settings:
+In the **same Ubi account**, open
+[Agent Studio](https://biologics.unibiointelligence.com/agent-studio?advanced=1),
+select the **Organization that owns your Project**, and open **AI connections**.
+Creating a native CLI connection there requires Organization owner or administrator
+access. If you land on **Connected apps**, see the
+[connection guide](docs/connect-cli.md#grant-read-access) for native CLI access.
+Use or create a connection with these initial read-only settings.
 
 | Setting | Value |
 | --- | --- |
@@ -159,7 +163,7 @@ dependencies below compile the TypeScript example.
 mkdir ubi-typescript-quickstart
 cd ubi-typescript-quickstart
 npm init -y
-npm install "https://github.com/unibio-intelligence/ubi-biologics-toolkit/releases/download/v0.1.0-alpha.1/ubi-biologics-typescript-0.1.0-alpha.1.tgz"
+npm install "https://github.com/unibio-intelligence/ubi-biologics-toolkit/releases/download/v0.1.0-alpha.2/ubi-biologics-typescript-0.1.0-alpha.2.tgz"
 npm install --save-dev typescript@5.9.3 @types/node@22.18.6
 ```
 
@@ -223,7 +227,7 @@ ubi-biologics-cli doctor
 connections. This reconnect was necessary during the November 6, 2026 clean-install
 check; `doctor` alone did not detect the stale grant binding.
 
-The CLI, Python and TypeScript first reads above passed against the live platform
+The CLI, Python and TypeScript first reads passed against the live platform
 on November 6, 2026, using fresh package environments and caches on macOS, existing
 Git/uv/Node prerequisites, and temporary read-only access to one Project. Browser
 sign-in used existing SSO. Both SDK examples returned the same Project; the test

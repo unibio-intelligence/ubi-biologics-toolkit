@@ -59,10 +59,10 @@ class APIEnvelopelistJobResponse:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.api_envelopelist_job_response_links import (
-            APIEnvelopelistJobResponseLinks,
+            APIEnvelopelistJobResponseLinks,  # noqa: PLC0415
         )
-        from ..models.job_response import JobResponse
-        from ..models.response_meta import ResponseMeta
+        from ..models.job_response import JobResponse  # noqa: PLC0415
+        from ..models.response_meta import ResponseMeta  # noqa: PLC0415
 
         d = dict(src_dict)
         data = []

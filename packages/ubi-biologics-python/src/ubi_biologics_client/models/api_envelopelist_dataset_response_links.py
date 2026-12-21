@@ -11,8 +11,6 @@ T = TypeVar("T", bound="APIEnvelopelistDatasetResponseLinks")
 
 @_attrs_define
 class APIEnvelopelistDatasetResponseLinks:
-    """ """
-
     additional_properties: dict[str, str] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

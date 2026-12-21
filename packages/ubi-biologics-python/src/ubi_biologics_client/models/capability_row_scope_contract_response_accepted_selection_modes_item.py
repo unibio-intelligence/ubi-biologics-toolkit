@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class CapabilityRowScopeContractResponseAcceptedSelectionModesItem(str, Enum):
+class CapabilityRowScopeContractResponseAcceptedSelectionModesItem(StrEnum):
     ALL_ROWS = "all_rows"
     EXPLICIT_ROWS = "explicit_rows"
     FILTERED_ROWS = "filtered_rows"

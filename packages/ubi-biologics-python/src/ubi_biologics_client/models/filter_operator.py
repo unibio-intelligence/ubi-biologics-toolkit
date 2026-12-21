@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class FilterOperator(str, Enum):
+class FilterOperator(StrEnum):
     CONTAINS = "contains"
     ENDS_WITH = "ends_with"
     EQ = "eq"

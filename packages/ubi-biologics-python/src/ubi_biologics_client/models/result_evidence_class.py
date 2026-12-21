@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class ResultEvidenceClass(str, Enum):
+class ResultEvidenceClass(StrEnum):
     COMPUTED_MEASUREMENT = "computed_measurement"
     EXPERIMENTAL = "experimental"
     HEURISTIC = "heuristic"

@@ -12,7 +12,7 @@ mkdir -p dist
 (cd packages/ubi-biologics-typescript && npm pack --pack-destination ../../dist)
 ```
 
-Install the resulting `ubi-biologics-typescript-0.1.0-alpha.1.tgz` into
+Install the resulting `ubi-biologics-typescript-0.1.0-alpha.2.tgz` into
 your application with `npm install /path/to/the/tarball.tgz`. The package name
 is `ubi-biologics-typescript`. It is distributed through GitHub and has
 `private: true` to disable npm publication while allowing local installation.

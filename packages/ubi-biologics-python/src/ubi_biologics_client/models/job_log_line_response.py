@@ -72,7 +72,9 @@ class JobLogLineResponse:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.job_log_line_response_data import JobLogLineResponseData
+        from ..models.job_log_line_response_data import (
+            JobLogLineResponseData,  # noqa: PLC0415
+        )
 
         d = dict(src_dict)
         event_type = d.pop("event_type")

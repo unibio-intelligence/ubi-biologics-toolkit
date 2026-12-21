@@ -15,6 +15,7 @@ if TYPE_CHECKING:
         JobListItemResponseFailureType0,
     )
     from ..models.job_output_link import JobOutputLink
+    from ..models.job_queue_status import JobQueueStatus
 
 
 T = TypeVar("T", bound="JobListItemResponse")
@@ -62,6 +63,7 @@ class JobListItemResponse:
         output_links (list[JobOutputLink] | Unset):
         parent_run_id (None | str | Unset):
         progress_fraction (float | None | Unset):
+        queue_status (JobQueueStatus | None | Unset):
     """
 
     artifact_count: int
@@ -101,11 +103,13 @@ class JobListItemResponse:
     output_links: list[JobOutputLink] | Unset = UNSET
     parent_run_id: None | str | Unset = UNSET
     progress_fraction: float | None | Unset = UNSET
+    queue_status: JobQueueStatus | None | Unset = UNSET
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.job_list_item_response_failure_type_0 import (
-            JobListItemResponseFailureType0,
+            JobListItemResponseFailureType0,  # noqa: PLC0415
         )
+        from ..models.job_queue_status import JobQueueStatus  # noqa: PLC0415
 
         artifact_count = self.artifact_count
 
@@ -224,6 +228,14 @@ class JobListItemResponse:
         else:
             progress_fraction = self.progress_fraction
 
+        queue_status: dict[str, Any] | None | Unset
+        if isinstance(self.queue_status, Unset):
+            queue_status = UNSET
+        elif isinstance(self.queue_status, JobQueueStatus):
+            queue_status = self.queue_status.to_dict()
+        else:
+            queue_status = self.queue_status
+
         field_dict: dict[str, Any] = {}
 
         field_dict.update(
@@ -277,16 +289,21 @@ class JobListItemResponse:
             field_dict["parent_run_id"] = parent_run_id
         if progress_fraction is not UNSET:
             field_dict["progress_fraction"] = progress_fraction
+        if queue_status is not UNSET:
+            field_dict["queue_status"] = queue_status
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.fixed_credit_price_response import FixedCreditPriceResponse
-        from ..models.job_list_item_response_failure_type_0 import (
-            JobListItemResponseFailureType0,
+        from ..models.fixed_credit_price_response import (
+            FixedCreditPriceResponse,  # noqa: PLC0415
         )
-        from ..models.job_output_link import JobOutputLink
+        from ..models.job_list_item_response_failure_type_0 import (
+            JobListItemResponseFailureType0,  # noqa: PLC0415
+        )
+        from ..models.job_output_link import JobOutputLink  # noqa: PLC0415
+        from ..models.job_queue_status import JobQueueStatus  # noqa: PLC0415
 
         d = dict(src_dict)
         artifact_count = d.pop("artifact_count")
@@ -445,6 +462,23 @@ class JobListItemResponse:
 
         progress_fraction = _parse_progress_fraction(d.pop("progress_fraction", UNSET))
 
+        def _parse_queue_status(data: object) -> JobQueueStatus | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                queue_status_type_0 = JobQueueStatus.from_dict(data)
+
+                return queue_status_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(JobQueueStatus | None | Unset, data)
+
+        queue_status = _parse_queue_status(d.pop("queue_status", UNSET))
+
         job_list_item_response = cls(
             artifact_count=artifact_count,
             attempt_count=attempt_count,
@@ -483,6 +517,7 @@ class JobListItemResponse:
             output_links=output_links,
             parent_run_id=parent_run_id,
             progress_fraction=progress_fraction,
+            queue_status=queue_status,
         )
 
         return job_list_item_response

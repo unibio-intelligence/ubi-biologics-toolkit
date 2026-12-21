@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class DatasetKind(str, Enum):
+class DatasetKind(StrEnum):
     ALIGNMENT = "alignment"
     ANNOTATED_SEQUENCES = "annotated_sequences"
     ASSAY = "assay"

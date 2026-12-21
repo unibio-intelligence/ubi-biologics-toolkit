@@ -56,10 +56,12 @@ class APIEnvelopeDatasetVersionResponse:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.api_envelope_dataset_version_response_links import (
-            APIEnvelopeDatasetVersionResponseLinks,
+            APIEnvelopeDatasetVersionResponseLinks,  # noqa: PLC0415
         )
-        from ..models.dataset_version_response import DatasetVersionResponse
-        from ..models.response_meta import ResponseMeta
+        from ..models.dataset_version_response import (
+            DatasetVersionResponse,  # noqa: PLC0415
+        )
+        from ..models.response_meta import ResponseMeta  # noqa: PLC0415
 
         d = dict(src_dict)
         data = DatasetVersionResponse.from_dict(d.pop("data"))

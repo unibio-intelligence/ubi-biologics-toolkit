@@ -90,8 +90,10 @@ class DatasetVersionPublishRequest:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.dataset_column_definition import DatasetColumnDefinition
-        from ..models.dataset_row_input import DatasetRowInput
+        from ..models.dataset_column_definition import (
+            DatasetColumnDefinition,  # noqa: PLC0415
+        )
+        from ..models.dataset_row_input import DatasetRowInput  # noqa: PLC0415
 
         d = dict(src_dict)
         columns = []

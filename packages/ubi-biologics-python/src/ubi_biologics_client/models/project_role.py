@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class ProjectRole(str, Enum):
+class ProjectRole(StrEnum):
     EDITOR = "editor"
     MANAGER = "manager"
     VIEWER = "viewer"

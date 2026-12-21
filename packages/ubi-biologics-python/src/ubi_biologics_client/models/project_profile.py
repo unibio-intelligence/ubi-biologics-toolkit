@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class ProjectProfile(str, Enum):
+class ProjectProfile(StrEnum):
     LEAD_DEVELOPMENT = "lead_development"
     REGULATED_DECISION = "regulated_decision"
     RESEARCH = "research"

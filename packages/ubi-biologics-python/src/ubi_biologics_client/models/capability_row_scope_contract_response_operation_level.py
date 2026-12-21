@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class CapabilityRowScopeContractResponseOperationLevel(str, Enum):
+class CapabilityRowScopeContractResponseOperationLevel(StrEnum):
     PARAMETER_ONLY = "parameter_only"
     RESOURCE = "resource"
     ROW = "row"

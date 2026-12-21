@@ -56,10 +56,10 @@ class APIEnvelopeRunPreviewResponse:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.api_envelope_run_preview_response_links import (
-            APIEnvelopeRunPreviewResponseLinks,
+            APIEnvelopeRunPreviewResponseLinks,  # noqa: PLC0415
         )
-        from ..models.response_meta import ResponseMeta
-        from ..models.run_preview_response import RunPreviewResponse
+        from ..models.response_meta import ResponseMeta  # noqa: PLC0415
+        from ..models.run_preview_response import RunPreviewResponse  # noqa: PLC0415
 
         d = dict(src_dict)
         data = RunPreviewResponse.from_dict(d.pop("data"))

@@ -15,6 +15,7 @@ def _get_kwargs(
     include_archived: bool | Unset = False,
     view: ProjectListView | Unset = UNSET,
     limit: int | Unset = 100,
+    exact_name: None | str | Unset = UNSET,
 ) -> dict[str, Any]:
 
     params: dict[str, Any] = {}
@@ -28,6 +29,13 @@ def _get_kwargs(
     params["view"] = json_view
 
     params["limit"] = limit
+
+    json_exact_name: None | str | Unset
+    if isinstance(exact_name, Unset):
+        json_exact_name = UNSET
+    else:
+        json_exact_name = exact_name
+    params["exact_name"] = json_exact_name
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
@@ -110,6 +118,7 @@ def sync_detailed(
     include_archived: bool | Unset = False,
     view: ProjectListView | Unset = UNSET,
     limit: int | Unset = 100,
+    exact_name: None | str | Unset = UNSET,
 ) -> Response[APIEnvelopelistProjectResponse | ErrorEnvelope]:
     """List Projects
 
@@ -117,6 +126,7 @@ def sync_detailed(
         include_archived (bool | Unset):  Default: False.
         view (ProjectListView | Unset):
         limit (int | Unset):  Default: 100.
+        exact_name (None | str | Unset): Match a whole project name without regard to case.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -130,6 +140,7 @@ def sync_detailed(
         include_archived=include_archived,
         view=view,
         limit=limit,
+        exact_name=exact_name,
     )
 
     response = client.get_httpx_client().request(
@@ -145,6 +156,7 @@ def sync(
     include_archived: bool | Unset = False,
     view: ProjectListView | Unset = UNSET,
     limit: int | Unset = 100,
+    exact_name: None | str | Unset = UNSET,
 ) -> APIEnvelopelistProjectResponse | ErrorEnvelope | None:
     """List Projects
 
@@ -152,6 +164,7 @@ def sync(
         include_archived (bool | Unset):  Default: False.
         view (ProjectListView | Unset):
         limit (int | Unset):  Default: 100.
+        exact_name (None | str | Unset): Match a whole project name without regard to case.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -166,6 +179,7 @@ def sync(
         include_archived=include_archived,
         view=view,
         limit=limit,
+        exact_name=exact_name,
     ).parsed
 
 
@@ -175,6 +189,7 @@ async def asyncio_detailed(
     include_archived: bool | Unset = False,
     view: ProjectListView | Unset = UNSET,
     limit: int | Unset = 100,
+    exact_name: None | str | Unset = UNSET,
 ) -> Response[APIEnvelopelistProjectResponse | ErrorEnvelope]:
     """List Projects
 
@@ -182,6 +197,7 @@ async def asyncio_detailed(
         include_archived (bool | Unset):  Default: False.
         view (ProjectListView | Unset):
         limit (int | Unset):  Default: 100.
+        exact_name (None | str | Unset): Match a whole project name without regard to case.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -195,6 +211,7 @@ async def asyncio_detailed(
         include_archived=include_archived,
         view=view,
         limit=limit,
+        exact_name=exact_name,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -208,6 +225,7 @@ async def asyncio(
     include_archived: bool | Unset = False,
     view: ProjectListView | Unset = UNSET,
     limit: int | Unset = 100,
+    exact_name: None | str | Unset = UNSET,
 ) -> APIEnvelopelistProjectResponse | ErrorEnvelope | None:
     """List Projects
 
@@ -215,6 +233,7 @@ async def asyncio(
         include_archived (bool | Unset):  Default: False.
         view (ProjectListView | Unset):
         limit (int | Unset):  Default: 100.
+        exact_name (None | str | Unset): Match a whole project name without regard to case.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -230,5 +249,6 @@ async def asyncio(
             include_archived=include_archived,
             view=view,
             limit=limit,
+            exact_name=exact_name,
         )
     ).parsed

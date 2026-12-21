@@ -89,6 +89,7 @@ from .capability_row_scope_contract_response_scope_binding import (
 )
 from .column_data_type import ColumnDataType
 from .credential_rate_limit_status import CredentialRateLimitStatus
+from .credit_charge_state import CreditChargeState
 from .dataset_column_definition import DatasetColumnDefinition
 from .dataset_column_definition_display import DatasetColumnDefinitionDisplay
 from .dataset_column_definition_provenance import DatasetColumnDefinitionProvenance
@@ -131,6 +132,10 @@ from .job_attempt_response import JobAttemptResponse
 from .job_attempt_response_error_type_0 import JobAttemptResponseErrorType0
 from .job_attempt_response_resource_usage import JobAttemptResponseResourceUsage
 from .job_attempt_state import JobAttemptState
+from .job_credit_receipt_response import JobCreditReceiptResponse
+from .job_credit_receipt_response_unavailable_figures_item import (
+    JobCreditReceiptResponseUnavailableFiguresItem,
+)
 from .job_detail_response import JobDetailResponse
 from .job_detail_response_lineage_item import JobDetailResponseLineageItem
 from .job_event_response import JobEventResponse
@@ -140,6 +145,8 @@ from .job_list_item_response_failure_type_0 import JobListItemResponseFailureTyp
 from .job_log_line_response import JobLogLineResponse
 from .job_log_line_response_data import JobLogLineResponseData
 from .job_output_link import JobOutputLink
+from .job_queue_reason import JobQueueReason
+from .job_queue_status import JobQueueStatus
 from .job_response import JobResponse
 from .job_response_staged_outputs_item import JobResponseStagedOutputsItem
 from .job_state import JobState
@@ -170,6 +177,10 @@ from .row_tag_response import RowTagResponse
 from .row_tag_response_assignment_source import RowTagResponseAssignmentSource
 from .run_create_request import RunCreateRequest
 from .run_create_request_parameters import RunCreateRequestParameters
+from .run_credit_receipt_response import RunCreditReceiptResponse
+from .run_credit_receipt_response_unavailable_figures_item import (
+    RunCreditReceiptResponseUnavailableFiguresItem,
+)
 from .run_execute_request import RunExecuteRequest
 from .run_execute_request_parameters import RunExecuteRequestParameters
 from .run_mode import RunMode
@@ -196,6 +207,8 @@ from .usage_plan import UsagePlan
 from .usage_plan_limits_response import UsagePlanLimitsResponse
 from .who_am_i_response import WhoAmIResponse
 from .who_am_i_response_mcp_grant_type_0 import WhoAmIResponseMcpGrantType0
+from .workspace_context_response import WorkspaceContextResponse
+from .workspace_context_response_mode import WorkspaceContextResponseMode
 
 __all__ = (
     "ActorType",
@@ -261,6 +274,7 @@ __all__ = (
     "CapabilityRowScopeContractResponseScopeBinding",
     "ColumnDataType",
     "CredentialRateLimitStatus",
+    "CreditChargeState",
     "DatasetColumnDefinition",
     "DatasetColumnDefinitionDisplay",
     "DatasetColumnDefinitionProvenance",
@@ -297,6 +311,8 @@ __all__ = (
     "JobAttemptResponseErrorType0",
     "JobAttemptResponseResourceUsage",
     "JobAttemptState",
+    "JobCreditReceiptResponse",
+    "JobCreditReceiptResponseUnavailableFiguresItem",
     "JobDetailResponse",
     "JobDetailResponseLineageItem",
     "JobEventResponse",
@@ -306,6 +322,8 @@ __all__ = (
     "JobLogLineResponse",
     "JobLogLineResponseData",
     "JobOutputLink",
+    "JobQueueReason",
+    "JobQueueStatus",
     "JobResponse",
     "JobResponseStagedOutputsItem",
     "JobState",
@@ -332,6 +350,8 @@ __all__ = (
     "RowTagResponseAssignmentSource",
     "RunCreateRequest",
     "RunCreateRequestParameters",
+    "RunCreditReceiptResponse",
+    "RunCreditReceiptResponseUnavailableFiguresItem",
     "RunExecuteRequest",
     "RunExecuteRequestParameters",
     "RunMode",
@@ -356,4 +376,6 @@ __all__ = (
     "UsagePlanLimitsResponse",
     "WhoAmIResponse",
     "WhoAmIResponseMcpGrantType0",
+    "WorkspaceContextResponse",
+    "WorkspaceContextResponseMode",
 )

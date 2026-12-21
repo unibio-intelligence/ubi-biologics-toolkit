@@ -1,12 +1,11 @@
 # Client qualification
 
-This unpublished alpha has retained live qualification for the CLI, Python SDK
-and TypeScript SDK. The November 5, 2026 refresh updates provenance from committed
-sources and documents the required Project consent flow. Component names now use
-`ubi-biologics-*`; the CLI command, version lookup and login hints follow that name.
-The selected API contract, OAuth identity and scientific workflow behavior are
-unchanged. Local checks cover the renamed packages; the live results below were
-recorded before that naming change.
+This page records the evidence for the
+[v0.1.0-alpha.1 prerelease](https://github.com/unibio-intelligence/ubi-biologics-toolkit/releases/tag/v0.1.0-alpha.1).
+The live results below were recorded before the components were renamed to
+`ubi-biologics-*`. Local checks covered the renamed packages. The November 6,
+2026 live onboarding check covered read-only Project access for all three
+installed clients. See the [getting-started guide](../README.md#getting-started).
 
 ## Verified live behavior
 
@@ -19,12 +18,10 @@ recorded before that naming change.
   reached success, with Job events, protected Artifact downloads, matching
   checksums and original-key replay returning the same Job.
 
-Live results are evidence for those runs and accounts. Their temporary grants
-expire; the [connection guide](connect-cli.md) describes setting up your own
-access. The documentation/provenance refresh does not submit additional paid
-Jobs or treat saved settings alone as proof of authorization.
+These results apply to the recorded runs and accounts. Set up your own access
+using the [connection guide](connect-cli.md).
 
-## Refreshed source boundary
+## Source inputs for v0.1.0-alpha.1
 
 | Input | Revision or SHA-256 |
 | --- | --- |
@@ -32,18 +29,12 @@ Jobs or treat saved settings alone as proof of authorization.
 | Product main | `809c550a7bb597a704d0457573a7d78e2d95bbfd` |
 | Hosted public OpenAPI | `330a625aa3e3456b9540744ba224ead6d75c85f9b2673156a3b6d1d5dcc5862a` |
 
-`SOURCE_MANIFEST.json` records every selected input hash. The SDK selection is
-25 paths and 29 operations with their transitive schemas. Generated clients,
-standalone exports, package tests and deterministic source packaging are checked
-locally. Private platform servers, workers, accounting, research data, credentials
-and model/solver bundles remain outside the client distribution.
+The tagged `SOURCE_MANIFEST.json` records the prerelease input hashes. The SDK
+selection covers 25 paths and 29 operations with their referenced schemas. The
+source manifest in the current checkout tracks its own SDK inputs.
 
 ## Publication status
 
-Publication is held by the owner. Exact-candidate Fable review, GitHub permission
-verification and explicit publication authorization remain separate gates.
-Distribution is GitHub-only; npm and PyPI publisher checks are not release gates.
-The TypeScript package disables npm publication and both Python distributions
-disable PyPI uploads while remaining locally installable. Client qualification
-does not establish the status of a later application/gateway deployment or its
-recovery configuration. CI verifies only and does not deploy or publish.
+GitHub hosts the prerelease and its checksums. Each future release requires its
+own exact-candidate review, GitHub permission verification and explicit publication
+authorization. See the [release preparation guide](releasing.md).

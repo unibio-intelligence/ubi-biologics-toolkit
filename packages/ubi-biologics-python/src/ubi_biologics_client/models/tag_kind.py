@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class TagKind(str, Enum):
+class TagKind(StrEnum):
     MANUAL = "manual"
     SMART = "smart"
 

@@ -52,6 +52,9 @@ must be handled through the product's approval workflow.
 The callback prints Job IDs immediately after submission. A local wait timeout
 does not cancel the Job: use `ScientificRunsClient.resume(job_id)` afterward.
 Use `cancel(job_id, reason="...")` for an explicit cancellation request.
+Synchronous Python checks the deadline between reads and bounds the HTTPX
+progress-stream I/O timeouts by the remaining wait. A synchronous status read
+still uses the configured HTTPX client timeout.
 
 For TypeScript, use `ScientificRunsClient` from the locally built
 `ubi-biologics-typescript` tarball (see its component README) with your token
