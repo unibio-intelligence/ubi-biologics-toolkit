@@ -11,6 +11,7 @@ from ..models.side_effect_class import SideEffectClass
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
+    from ..models.run_credit_receipt_response import RunCreditReceiptResponse
     from ..models.run_response_failure_type_0 import RunResponseFailureType0
     from ..models.run_response_input_snapshot import RunResponseInputSnapshot
     from ..models.run_response_output_manifest_item import RunResponseOutputManifestItem
@@ -40,6 +41,8 @@ class RunResponse:
         updated_at (str):
         agent_run_id (None | str | Unset):
         completed_at (None | str | Unset):
+        credits_ (None | RunCreditReceiptResponse | Unset): Credit receipt totals over this Run's Jobs. Returned by
+            get_run and Run submission; null where a response does not load the Run's Jobs.
         failure (None | RunResponseFailureType0 | Unset):
         parent_run_id (None | str | Unset):
     """
@@ -60,11 +63,17 @@ class RunResponse:
     updated_at: str
     agent_run_id: None | str | Unset = UNSET
     completed_at: None | str | Unset = UNSET
+    credits_: None | RunCreditReceiptResponse | Unset = UNSET
     failure: None | RunResponseFailureType0 | Unset = UNSET
     parent_run_id: None | str | Unset = UNSET
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.run_response_failure_type_0 import RunResponseFailureType0
+        from ..models.run_credit_receipt_response import (
+            RunCreditReceiptResponse,  # noqa: PLC0415
+        )
+        from ..models.run_response_failure_type_0 import (
+            RunResponseFailureType0,  # noqa: PLC0415
+        )
 
         binding_digest = self.binding_digest
 
@@ -109,6 +118,14 @@ class RunResponse:
         else:
             completed_at = self.completed_at
 
+        credits_: dict[str, Any] | None | Unset
+        if isinstance(self.credits_, Unset):
+            credits_ = UNSET
+        elif isinstance(self.credits_, RunCreditReceiptResponse):
+            credits_ = self.credits_.to_dict()
+        else:
+            credits_ = self.credits_
+
         failure: dict[str, Any] | None | Unset
         if isinstance(self.failure, Unset):
             failure = UNSET
@@ -147,6 +164,8 @@ class RunResponse:
             field_dict["agent_run_id"] = agent_run_id
         if completed_at is not UNSET:
             field_dict["completed_at"] = completed_at
+        if credits_ is not UNSET:
+            field_dict["credits"] = credits_
         if failure is not UNSET:
             field_dict["failure"] = failure
         if parent_run_id is not UNSET:
@@ -156,12 +175,21 @@ class RunResponse:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.run_response_failure_type_0 import RunResponseFailureType0
-        from ..models.run_response_input_snapshot import RunResponseInputSnapshot
-        from ..models.run_response_output_manifest_item import (
-            RunResponseOutputManifestItem,
+        from ..models.run_credit_receipt_response import (
+            RunCreditReceiptResponse,  # noqa: PLC0415
         )
-        from ..models.run_response_parameters import RunResponseParameters
+        from ..models.run_response_failure_type_0 import (
+            RunResponseFailureType0,  # noqa: PLC0415
+        )
+        from ..models.run_response_input_snapshot import (
+            RunResponseInputSnapshot,  # noqa: PLC0415
+        )
+        from ..models.run_response_output_manifest_item import (
+            RunResponseOutputManifestItem,  # noqa: PLC0415
+        )
+        from ..models.run_response_parameters import (
+            RunResponseParameters,  # noqa: PLC0415
+        )
 
         d = dict(src_dict)
         binding_digest = d.pop("binding_digest")
@@ -217,6 +245,23 @@ class RunResponse:
 
         completed_at = _parse_completed_at(d.pop("completed_at", UNSET))
 
+        def _parse_credits_(data: object) -> None | RunCreditReceiptResponse | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                credits_type_0 = RunCreditReceiptResponse.from_dict(data)
+
+                return credits_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(None | RunCreditReceiptResponse | Unset, data)
+
+        credits_ = _parse_credits_(d.pop("credits", UNSET))
+
         def _parse_failure(data: object) -> None | RunResponseFailureType0 | Unset:
             if data is None:
                 return data
@@ -260,6 +305,7 @@ class RunResponse:
             updated_at=updated_at,
             agent_run_id=agent_run_id,
             completed_at=completed_at,
+            credits_=credits_,
             failure=failure,
             parent_run_id=parent_run_id,
         )

@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class ErrorCategory(str, Enum):
+class ErrorCategory(StrEnum):
     AUTHORIZATION = "authorization"
     CANCELLATION = "cancellation"
     CONFLICT = "conflict"

@@ -1,6 +1,6 @@
 [project]
 name = "ubi-biologics-python"
-version = "0.1.0a1"
+version = "0.1.0a2"
 description = "Typed Python client and durable scientific workflows for Ubi Biologics"
 readme = "README.md"
 requires-python = ">=3.13"

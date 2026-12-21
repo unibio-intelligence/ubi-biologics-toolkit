@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class CapabilityRowScopeContractResponseScopeBinding(str, Enum):
+class CapabilityRowScopeContractResponseScopeBinding(StrEnum):
     DATASET_VERSION = "dataset_version"
     INLINE_ROWS = "inline_rows"
     NOT_APPLICABLE = "not_applicable"

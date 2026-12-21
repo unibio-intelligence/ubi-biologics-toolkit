@@ -40,7 +40,7 @@ class InputBinding:
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.input_binding_inline_value_type_0 import (
-            InputBindingInlineValueType0,
+            InputBindingInlineValueType0,  # noqa: PLC0415
         )
 
         ordinal = self.ordinal
@@ -106,7 +106,7 @@ class InputBinding:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.input_binding_inline_value_type_0 import (
-            InputBindingInlineValueType0,
+            InputBindingInlineValueType0,  # noqa: PLC0415
         )
 
         d = dict(src_dict)

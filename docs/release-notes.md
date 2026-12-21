@@ -1,6 +1,28 @@
 # Release notes
 
-## 0.1.0 alpha candidate
+## v0.1.0-alpha.2
+
+- Regenerate the Python and TypeScript SDKs from the hosted API contract. The
+  REST identity response includes optional workspace context, and usage-plan limits
+  include an optional monthly GPU scientific-job allowance. The SDK still covers
+  the same 25 paths and 29 operations.
+- The generated SDKs expect `credits` on Job and Run submission responses.
+  Job responses also include queue status when provided by the platform.
+- Explain how to reach the native CLI's Agent Studio grant form from a personal
+  workspace and which accounts have access to the form.
+- Use `get_account` and `list_projects` in the CLI quickstarts to check sign-in
+  and project access.
+- Expose the optional case-insensitive exact project-name filter in both SDKs.
+- Enforce local Job wait limits during progress streams that contain only keepalive
+  messages. Local timeouts still leave the durable Job available to resume.
+- Keep client-generated Job polling delays within the configured limit after jitter.
+
+## v0.1.0-alpha.1
+
+Published on November 6, 2026 as a
+[GitHub prerelease](https://github.com/unibio-intelligence/ubi-biologics-toolkit/releases/tag/v0.1.0-alpha.1).
+The release includes the source archive, CLI and Python wheels and source
+distributions, the TypeScript tarball, and `SHA256SUMS`.
 
 - Standardize component directories and installation names as
   `ubi-biologics-cli`, `ubi-biologics-python` and `ubi-biologics-typescript`.
@@ -29,6 +51,4 @@
 - Remove duplicate model bundles, solver packages, Julia runtimes and numerical
   fixtures. QSPQuest is the maintained standalone engine and model-library route.
 
-This is an unpublished candidate. No public source, registry package or image
-has been published by its preparation. Hosted access retains platform permissions
-and charges; package installation does not provision an account.
+Hosted access requires an account and follows platform permissions and charges.

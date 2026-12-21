@@ -1,7 +1,7 @@
 {
   "name": "ubi-biologics-typescript",
   "private": true,
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "description": "Typed scientific workflow client for Ubi Biologics",
   "type": "module",
   "license": "Apache-2.0",

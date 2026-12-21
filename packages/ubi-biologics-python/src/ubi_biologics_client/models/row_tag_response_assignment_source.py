@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class RowTagResponseAssignmentSource(str, Enum):
+class RowTagResponseAssignmentSource(StrEnum):
     MANUAL = "manual"
     MANUAL_AND_SMART = "manual_and_smart"
     SMART = "smart"

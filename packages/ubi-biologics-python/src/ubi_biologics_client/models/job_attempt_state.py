@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class JobAttemptState(str, Enum):
+class JobAttemptState(StrEnum):
     CANCELLED = "cancelled"
     FAILED = "failed"
     LEASED = "leased"

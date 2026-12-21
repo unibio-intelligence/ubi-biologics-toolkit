@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class ColumnDataType(str, Enum):
+class ColumnDataType(StrEnum):
     BOOLEAN = "boolean"
     DATETIME = "datetime"
     INTEGER = "integer"

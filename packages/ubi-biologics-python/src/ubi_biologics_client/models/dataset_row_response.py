@@ -65,8 +65,10 @@ class DatasetRowResponse:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.dataset_row_response_values import DatasetRowResponseValues
-        from ..models.row_tag_response import RowTagResponse
+        from ..models.dataset_row_response_values import (
+            DatasetRowResponseValues,  # noqa: PLC0415
+        )
+        from ..models.row_tag_response import RowTagResponse  # noqa: PLC0415
 
         d = dict(src_dict)
         content_hash = d.pop("content_hash")

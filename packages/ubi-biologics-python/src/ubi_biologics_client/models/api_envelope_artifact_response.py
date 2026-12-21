@@ -56,10 +56,10 @@ class APIEnvelopeArtifactResponse:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.api_envelope_artifact_response_links import (
-            APIEnvelopeArtifactResponseLinks,
+            APIEnvelopeArtifactResponseLinks,  # noqa: PLC0415
         )
-        from ..models.artifact_response import ArtifactResponse
-        from ..models.response_meta import ResponseMeta
+        from ..models.artifact_response import ArtifactResponse  # noqa: PLC0415
+        from ..models.response_meta import ResponseMeta  # noqa: PLC0415
 
         d = dict(src_dict)
         data = ArtifactResponse.from_dict(d.pop("data"))

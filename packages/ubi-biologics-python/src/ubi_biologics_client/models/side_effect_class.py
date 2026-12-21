@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class SideEffectClass(str, Enum):
+class SideEffectClass(StrEnum):
     DESTRUCTIVE = "destructive"
     EXPENSIVE_COMPUTE = "expensive_compute"
     EXTERNAL_WRITE = "external_write"

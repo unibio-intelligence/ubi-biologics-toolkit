@@ -11,8 +11,6 @@ T = TypeVar("T", bound="ErrorBodyRemediationType0")
 
 @_attrs_define
 class ErrorBodyRemediationType0:
-    """ """
-
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

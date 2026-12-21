@@ -61,7 +61,9 @@ class JobEventResponse:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.job_event_response_data import JobEventResponseData
+        from ..models.job_event_response_data import (
+            JobEventResponseData,  # noqa: PLC0415
+        )
 
         d = dict(src_dict)
         created_at = d.pop("created_at")

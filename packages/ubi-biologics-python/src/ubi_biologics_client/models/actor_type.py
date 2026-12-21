@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class ActorType(str, Enum):
+class ActorType(StrEnum):
     DELEGATED_AGENT = "delegated_agent"
     HUMAN = "human"
     INTEGRATION = "integration"

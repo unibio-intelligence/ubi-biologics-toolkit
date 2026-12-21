@@ -14,6 +14,7 @@ if TYPE_CHECKING:
     from ..models.project_response import ProjectResponse
     from ..models.usage_plan_limits_response import UsagePlanLimitsResponse
     from ..models.who_am_i_response_mcp_grant_type_0 import WhoAmIResponseMcpGrantType0
+    from ..models.workspace_context_response import WorkspaceContextResponse
 
 
 T = TypeVar("T", bound="WhoAmIResponse")
@@ -41,6 +42,7 @@ class WhoAmIResponse:
         project_ids (list[str] | Unset):
         session_last_active_at (None | str | Unset):
         tool_ids (list[str] | Unset):
+        workspace (None | Unset | WorkspaceContextResponse):
     """
 
     authentication_method: str
@@ -61,12 +63,18 @@ class WhoAmIResponse:
     project_ids: list[str] | Unset = UNSET
     session_last_active_at: None | str | Unset = UNSET
     tool_ids: list[str] | Unset = UNSET
+    workspace: None | Unset | WorkspaceContextResponse = UNSET
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.credential_rate_limit_status import CredentialRateLimitStatus
-        from ..models.project_response import ProjectResponse
+        from ..models.credential_rate_limit_status import (
+            CredentialRateLimitStatus,  # noqa: PLC0415
+        )
+        from ..models.project_response import ProjectResponse  # noqa: PLC0415
         from ..models.who_am_i_response_mcp_grant_type_0 import (
-            WhoAmIResponseMcpGrantType0,
+            WhoAmIResponseMcpGrantType0,  # noqa: PLC0415
+        )
+        from ..models.workspace_context_response import (
+            WorkspaceContextResponse,  # noqa: PLC0415
         )
 
         authentication_method = self.authentication_method
@@ -149,6 +157,14 @@ class WhoAmIResponse:
         if not isinstance(self.tool_ids, Unset):
             tool_ids = self.tool_ids
 
+        workspace: dict[str, Any] | None | Unset
+        if isinstance(self.workspace, Unset):
+            workspace = UNSET
+        elif isinstance(self.workspace, WorkspaceContextResponse):
+            workspace = self.workspace.to_dict()
+        else:
+            workspace = self.workspace
+
         field_dict: dict[str, Any] = {}
 
         field_dict.update(
@@ -188,17 +204,26 @@ class WhoAmIResponse:
             field_dict["session_last_active_at"] = session_last_active_at
         if tool_ids is not UNSET:
             field_dict["tool_ids"] = tool_ids
+        if workspace is not UNSET:
+            field_dict["workspace"] = workspace
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.credential_rate_limit_status import CredentialRateLimitStatus
-        from ..models.principal_response import PrincipalResponse
-        from ..models.project_response import ProjectResponse
-        from ..models.usage_plan_limits_response import UsagePlanLimitsResponse
+        from ..models.credential_rate_limit_status import (
+            CredentialRateLimitStatus,  # noqa: PLC0415
+        )
+        from ..models.principal_response import PrincipalResponse  # noqa: PLC0415
+        from ..models.project_response import ProjectResponse  # noqa: PLC0415
+        from ..models.usage_plan_limits_response import (
+            UsagePlanLimitsResponse,  # noqa: PLC0415
+        )
         from ..models.who_am_i_response_mcp_grant_type_0 import (
-            WhoAmIResponseMcpGrantType0,
+            WhoAmIResponseMcpGrantType0,  # noqa: PLC0415
+        )
+        from ..models.workspace_context_response import (
+            WorkspaceContextResponse,  # noqa: PLC0415
         )
 
         d = dict(src_dict)
@@ -326,6 +351,23 @@ class WhoAmIResponse:
 
         tool_ids = cast(list[str], d.pop("tool_ids", UNSET))
 
+        def _parse_workspace(data: object) -> None | Unset | WorkspaceContextResponse:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                workspace_type_0 = WorkspaceContextResponse.from_dict(data)
+
+                return workspace_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(None | Unset | WorkspaceContextResponse, data)
+
+        workspace = _parse_workspace(d.pop("workspace", UNSET))
+
         who_am_i_response = cls(
             authentication_method=authentication_method,
             effective_scopes=effective_scopes,
@@ -345,6 +387,7 @@ class WhoAmIResponse:
             project_ids=project_ids,
             session_last_active_at=session_last_active_at,
             tool_ids=tool_ids,
+            workspace=workspace,
         )
 
         return who_am_i_response

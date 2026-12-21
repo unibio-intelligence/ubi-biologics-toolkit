@@ -163,19 +163,29 @@ class CapabilityResponse:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.capability_executor_response import CapabilityExecutorResponse
-        from ..models.capability_input_role_response import CapabilityInputRoleResponse
-        from ..models.capability_output_response import CapabilityOutputResponse
-        from ..models.capability_response_limits import CapabilityResponseLimits
+        from ..models.capability_executor_response import (
+            CapabilityExecutorResponse,  # noqa: PLC0415
+        )
+        from ..models.capability_input_role_response import (
+            CapabilityInputRoleResponse,  # noqa: PLC0415
+        )
+        from ..models.capability_output_response import (
+            CapabilityOutputResponse,  # noqa: PLC0415
+        )
+        from ..models.capability_response_limits import (
+            CapabilityResponseLimits,  # noqa: PLC0415
+        )
         from ..models.capability_response_parameters_schema import (
-            CapabilityResponseParametersSchema,
+            CapabilityResponseParametersSchema,  # noqa: PLC0415
         )
         from ..models.capability_row_scope_contract_response import (
-            CapabilityRowScopeContractResponse,
+            CapabilityRowScopeContractResponse,  # noqa: PLC0415
         )
-        from ..models.fixed_credit_price_response import FixedCreditPriceResponse
+        from ..models.fixed_credit_price_response import (
+            FixedCreditPriceResponse,  # noqa: PLC0415
+        )
         from ..models.result_evidence_profile_response import (
-            ResultEvidenceProfileResponse,
+            ResultEvidenceProfileResponse,  # noqa: PLC0415
         )
 
         d = dict(src_dict)

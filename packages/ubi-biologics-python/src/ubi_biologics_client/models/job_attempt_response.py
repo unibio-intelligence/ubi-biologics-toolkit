@@ -56,7 +56,7 @@ class JobAttemptResponse:
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.job_attempt_response_error_type_0 import (
-            JobAttemptResponseErrorType0,
+            JobAttemptResponseErrorType0,  # noqa: PLC0415
         )
 
         attempt_number = self.attempt_number
@@ -143,10 +143,10 @@ class JobAttemptResponse:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.job_attempt_response_error_type_0 import (
-            JobAttemptResponseErrorType0,
+            JobAttemptResponseErrorType0,  # noqa: PLC0415
         )
         from ..models.job_attempt_response_resource_usage import (
-            JobAttemptResponseResourceUsage,
+            JobAttemptResponseResourceUsage,  # noqa: PLC0415
         )
 
         d = dict(src_dict)

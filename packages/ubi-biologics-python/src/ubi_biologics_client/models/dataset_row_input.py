@@ -48,7 +48,9 @@ class DatasetRowInput:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.dataset_row_input_values import DatasetRowInputValues
+        from ..models.dataset_row_input_values import (
+            DatasetRowInputValues,  # noqa: PLC0415
+        )
 
         d = dict(src_dict)
         values = DatasetRowInputValues.from_dict(d.pop("values"))

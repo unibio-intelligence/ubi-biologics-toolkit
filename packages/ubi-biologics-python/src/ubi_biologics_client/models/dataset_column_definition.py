@@ -98,10 +98,10 @@ class DatasetColumnDefinition:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.dataset_column_definition_display import (
-            DatasetColumnDefinitionDisplay,
+            DatasetColumnDefinitionDisplay,  # noqa: PLC0415
         )
         from ..models.dataset_column_definition_provenance import (
-            DatasetColumnDefinitionProvenance,
+            DatasetColumnDefinitionProvenance,  # noqa: PLC0415
         )
 
         d = dict(src_dict)

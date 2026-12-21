@@ -43,7 +43,9 @@ class ErrorBody:
     remediation: ErrorBodyRemediationType0 | None | Unset = UNSET
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.error_body_remediation_type_0 import ErrorBodyRemediationType0
+        from ..models.error_body_remediation_type_0 import (
+            ErrorBodyRemediationType0,  # noqa: PLC0415
+        )
 
         category = self.category.value
 
@@ -93,8 +95,10 @@ class ErrorBody:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.error_body_details import ErrorBodyDetails
-        from ..models.error_body_remediation_type_0 import ErrorBodyRemediationType0
+        from ..models.error_body_details import ErrorBodyDetails  # noqa: PLC0415
+        from ..models.error_body_remediation_type_0 import (
+            ErrorBodyRemediationType0,  # noqa: PLC0415
+        )
 
         d = dict(src_dict)
         category = ErrorCategory(d.pop("category"))

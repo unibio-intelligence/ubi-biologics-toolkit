@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class CapabilityResponseApprovalPolicy(str, Enum):
+class CapabilityResponseApprovalPolicy(StrEnum):
     ALWAYS = "always"
     NONE = "none"
     ORGANIZATION_POLICY = "organization_policy"

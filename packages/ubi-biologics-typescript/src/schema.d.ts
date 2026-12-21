@@ -912,6 +912,12 @@ export interface components {
              */
             window_seconds: number;
         };
+        /**
+         * CreditChargeState
+         * @description Where a Job's fixed credit price stands in the charge lifecycle.
+         * @enum {string}
+         */
+        CreditChargeState: "reserved" | "charged" | "released" | "unavailable";
         /** DatasetColumnDefinition */
         DatasetColumnDefinition: {
             data_type: components["schemas"]["ColumnDataType"];
@@ -1305,6 +1311,48 @@ export interface components {
          */
         JobAttemptState: "leased" | "running" | "succeeded" | "failed" | "cancelled" | "timed_out" | "lease_expired";
         /**
+         * JobCreditReceiptResponse
+         * @description Explicit credit figures for one Job; null means the figure is unavailable.
+         */
+        JobCreditReceiptResponse: {
+            /**
+             * Accepted Credits
+             * @description Fixed price snapshotted on the Job when it was accepted.
+             */
+            accepted_credits: number;
+            /**
+             * Billing Unit
+             * @default credits
+             * @constant
+             */
+            billing_unit: "credits";
+            charge_state: components["schemas"]["CreditChargeState"];
+            /**
+             * Charged Credits
+             * @description Credits charged; null when unavailable.
+             */
+            charged_credits?: number | null;
+            /**
+             * Estimated Credits
+             * @description Fixed price shown before submission.
+             */
+            estimated_credits: number;
+            /**
+             * Refunded Credits
+             * @description Credits refunded; null when unavailable.
+             */
+            refunded_credits?: number | null;
+            /**
+             * Released Credits
+             * @description Reservation released because the Job never started.
+             */
+            released_credits: number;
+            /** Statement */
+            statement: string;
+            /** Unavailable Figures */
+            unavailable_figures?: ("charged_credits" | "refunded_credits")[];
+        };
+        /**
          * JobDetailResponse
          * @description Complete authorized review context for one Job.
          */
@@ -1407,6 +1455,7 @@ export interface components {
             project_name: string;
             /** Publication State */
             publication_state: string;
+            queue_status?: components["schemas"]["JobQueueStatus"] | null;
             /** Resource Class */
             resource_class: string;
             /** Run Href */
@@ -1456,6 +1505,29 @@ export interface components {
             /** Label */
             label: string;
         };
+        /**
+         * JobQueueReason
+         * @description Why a Job that has not started is still waiting.
+         * @enum {string}
+         */
+        JobQueueReason: "starting_compute" | "waiting_for_worker" | "retry_backoff" | "cancellation_pending" | "start_deadline_passed";
+        /**
+         * JobQueueStatus
+         * @description Actionable waiting state for a Job that no worker has started yet.
+         */
+        JobQueueStatus: {
+            /** Deadline Action */
+            deadline_action?: string | null;
+            /** Message */
+            message: string;
+            /** Poll After Seconds */
+            poll_after_seconds: number;
+            /** Queued Seconds */
+            queued_seconds: number;
+            reason: components["schemas"]["JobQueueReason"];
+            /** Start Deadline */
+            start_deadline?: string | null;
+        };
         /** JobResponse */
         JobResponse: {
             /** Attempt Count */
@@ -1466,6 +1538,7 @@ export interface components {
             completed_at?: string | null;
             /** Created At */
             created_at: string;
+            credits: components["schemas"]["JobCreditReceiptResponse"];
             /** Destination Project Id */
             destination_project_id: string;
             /** Id */
@@ -1475,6 +1548,7 @@ export interface components {
             pricing: components["schemas"]["FixedCreditPriceResponse"];
             /** Publication State */
             publication_state: string;
+            queue_status?: components["schemas"]["JobQueueStatus"] | null;
             /** Resource Class */
             resource_class: string;
             /** Run Id */
@@ -1729,6 +1803,34 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /**
+         * RunCreditReceiptResponse
+         * @description Sum of the Job credit receipts for one Run submission.
+         */
+        RunCreditReceiptResponse: {
+            /** Accepted Credits */
+            accepted_credits: number;
+            /**
+             * Billing Unit
+             * @default credits
+             * @constant
+             */
+            billing_unit: "credits";
+            /** Charged Credits */
+            charged_credits?: number | null;
+            /** Estimated Credits */
+            estimated_credits: number;
+            /** Job Count */
+            job_count: number;
+            /** Refunded Credits */
+            refunded_credits?: number | null;
+            /** Released Credits */
+            released_credits: number;
+            /** Statement */
+            statement: string;
+            /** Unavailable Figures */
+            unavailable_figures?: ("charged_credits" | "refunded_credits")[];
+        };
         /** RunExecuteRequest */
         RunExecuteRequest: {
             /** Agent Run Id */
@@ -1814,6 +1916,8 @@ export interface components {
             completed_at?: string | null;
             /** Created At */
             created_at: string;
+            /** @description Credit receipt totals over this Run's Jobs. Returned by get_run and Run submission; null where a response does not load the Run's Jobs. */
+            credits?: components["schemas"]["RunCreditReceiptResponse"] | null;
             /** Destination Project Id */
             destination_project_id: string;
             /** Failure */
@@ -1851,6 +1955,7 @@ export interface components {
         RunState: "draft" | "awaiting_approval" | "ready" | "running" | "cancel_requested" | "succeeded" | "failed" | "cancelled" | "expired" | "rejected";
         /** RunSubmissionResponse */
         RunSubmissionResponse: {
+            credits: components["schemas"]["RunCreditReceiptResponse"];
             /** Expected Outputs */
             expected_outputs: components["schemas"]["CapabilityOutputResponse"][];
             /** Jobs */
@@ -1907,6 +2012,8 @@ export interface components {
             cpu_scientific_jobs: number;
             /** Gpu Scientific Jobs */
             gpu_scientific_jobs: number;
+            /** Monthly Gpu Scientific Jobs */
+            monthly_gpu_scientific_jobs?: number | null;
             /** Monthly Scientific Credits */
             monthly_scientific_credits: number;
             /** Scientific Credits */
@@ -1955,6 +2062,27 @@ export interface components {
             tool_ids?: string[];
             usage_limits: components["schemas"]["UsagePlanLimitsResponse"];
             usage_plan: components["schemas"]["UsagePlan"];
+            workspace?: components["schemas"]["WorkspaceContextResponse"] | null;
+        };
+        /** WorkspaceContextResponse */
+        WorkspaceContextResponse: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "personal" | "organization";
+            /**
+             * Organization Management Enabled
+             * @default false
+             */
+            organization_management_enabled: boolean;
+            /** Personal Organization Id */
+            personal_organization_id?: string | null;
+            /**
+             * Personal References Enabled
+             * @default false
+             */
+            personal_references_enabled: boolean;
         };
     };
     responses: never;
@@ -4701,6 +4829,8 @@ export interface operations {
                 include_archived?: boolean;
                 view?: components["schemas"]["ProjectListView"];
                 limit?: number;
+                /** @description Match a whole project name without regard to case. */
+                exact_name?: string | null;
             };
             header?: never;
             path?: never;

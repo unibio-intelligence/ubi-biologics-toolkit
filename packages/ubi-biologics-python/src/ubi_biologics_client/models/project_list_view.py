@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class ProjectListView(str, Enum):
+class ProjectListView(StrEnum):
     ALL = "all"
     FAVORITES = "favorites"
     RECENT = "recent"

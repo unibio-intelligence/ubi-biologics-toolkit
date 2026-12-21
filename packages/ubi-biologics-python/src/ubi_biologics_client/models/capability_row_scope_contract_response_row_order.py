@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class CapabilityRowScopeContractResponseRowOrder(str, Enum):
+class CapabilityRowScopeContractResponseRowOrder(StrEnum):
     DATASET_VERSION_ORDER = "dataset_version_order"
     INLINE_ROW_ORDER = "inline_row_order"
     NOT_APPLICABLE = "not_applicable"

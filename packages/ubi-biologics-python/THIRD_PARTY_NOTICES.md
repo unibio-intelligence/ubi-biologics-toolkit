@@ -1,6 +1,6 @@
 # Third-party notice: generated Python client templates
 
-The generated client uses openapi-python-client 0.29.0 templates. The following
+The generated client uses openapi-python-client 0.29.1 templates. The following
 MIT notice is retained for those template-derived portions. UniBio Intelligence-authored
 contracts and workflow code are Apache-2.0.
 
