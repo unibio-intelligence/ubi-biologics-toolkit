@@ -163,15 +163,17 @@ class DatasetVersionResponse:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.dataset_column_response import DatasetColumnResponse
+        from ..models.dataset_column_response import (
+            DatasetColumnResponse,  # noqa: PLC0415
+        )
         from ..models.dataset_version_response_publication_evidence import (
-            DatasetVersionResponsePublicationEvidence,
+            DatasetVersionResponsePublicationEvidence,  # noqa: PLC0415
         )
         from ..models.dataset_version_response_storage_manifest import (
-            DatasetVersionResponseStorageManifest,
+            DatasetVersionResponseStorageManifest,  # noqa: PLC0415
         )
         from ..models.dataset_version_response_summary_statistics import (
-            DatasetVersionResponseSummaryStatistics,
+            DatasetVersionResponseSummaryStatistics,  # noqa: PLC0415
         )
 
         d = dict(src_dict)

@@ -10,9 +10,18 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import inspect
+import json
 import random as random_module
 import time
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import (
+    AsyncGenerator,
+    Awaitable,
+    Callable,
+    Generator,
+    Iterator,
+    Mapping,
+)
+from contextlib import aclosing, closing
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
@@ -24,12 +33,12 @@ import httpx
 
 from ubi_biologics_client import AuthenticatedClient
 
-
 JsonObject = dict[str, Any]
 TERMINAL_STATES = frozenset(
     {"succeeded", "failed", "cancelled", "timed_out", "expired"}
 )
 FAILURE_STATES = TERMINAL_STATES - {"succeeded"}
+MAX_SSE_FRAME_BYTES = 1024 * 1024
 T = TypeVar("T")
 
 
@@ -115,9 +124,19 @@ def _retry_after_seconds(value: str | None) -> float | None:
             return None
 
 
-def _api_error(response: httpx.Response, *, admission: bool) -> ScientificRunError:
+def _jittered_poll_delay(delay: float, cap: float, random_fraction: float) -> float:
+    lower = delay * 0.75
+    upper = min(cap, delay * 1.25)
+    return lower + (upper - lower) * random_fraction
+
+
+def _api_error(
+    response: httpx.Response, *, admission: bool, response_body: bytearray | None = None
+) -> ScientificRunError:
     try:
-        payload = response.json()
+        payload = (
+            response.json() if response_body is None else json.loads(response_body)
+        )
     except ValueError:
         payload = {}
     body = payload.get("error", {}) if isinstance(payload, dict) else {}
@@ -147,6 +166,15 @@ def _raise_for_response(response: httpx.Response, *, admission: bool) -> None:
         raise _api_error(response, admission=admission)
 
 
+def _job_status(
+    response: httpx.Response, response_body: bytearray | None = None
+) -> tuple[JsonObject, float | None]:
+    if not response.is_success:
+        raise _api_error(response, admission=False, response_body=response_body)
+    payload = response.json() if response_body is None else json.loads(response_body)
+    return _data(payload), _retry_after_seconds(response.headers.get("Retry-After"))
+
+
 def _check_cancelled(cancelled: Callable[[], bool] | None) -> None:
     if cancelled is not None and cancelled():
         raise WorkflowCancelledError(
@@ -155,13 +183,28 @@ def _check_cancelled(cancelled: Callable[[], bool] | None) -> None:
         )
 
 
-def _check_deadline(deadline: float, clock: Callable[[], float]) -> None:
-    if clock() >= deadline:
-        raise WorkflowTimeoutError(
-            "Timed out waiting for the durable Job. Resume later with its Job ID.",
-            code="LOCAL_WAIT_TIMEOUT",
-            retryable=True,
-        )
+def _wait_timeout() -> WorkflowTimeoutError:
+    return WorkflowTimeoutError(
+        "Timed out waiting for the durable Job. Resume later with its Job ID.",
+        code="LOCAL_WAIT_TIMEOUT",
+        retryable=True,
+    )
+
+
+def _check_deadline(deadline: float, clock: Callable[[], float]) -> float:
+    remaining = deadline - clock()
+    if remaining <= 0:
+        raise _wait_timeout()
+    return remaining
+
+
+def _bounded_http_timeout(configured: httpx.Timeout, remaining: float) -> httpx.Timeout:
+    return httpx.Timeout(
+        **{
+            phase: remaining if limit is None else min(limit, remaining)
+            for phase, limit in configured.as_dict().items()
+        }
+    )
 
 
 def _terminal_or_raise(job: JsonObject) -> bool:
@@ -183,24 +226,37 @@ def _terminal_or_raise(job: JsonObject) -> bool:
     return True
 
 
-def _sse_events(lines: list[str]) -> list[JsonObject]:
-    events: list[JsonObject] = []
-    data_lines: list[str] = []
-    for line in [*lines, ""]:
-        if line == "":
-            if data_lines:
-                try:
-                    import json
+class _SSEFrames:
+    """Decode only complete events and bound bytes retained for one frame."""
 
-                    payload = json.loads("\n".join(data_lines))
-                except (ValueError, TypeError):
-                    payload = None
-                if isinstance(payload, dict):
-                    events.append(payload)
-            data_lines = []
-        elif line.startswith("data:"):
-            data_lines.append(line[5:].lstrip())
-    return events
+    def __init__(self) -> None:
+        self._line = bytearray()
+        self._data: list[bytes] = []
+        self._size = 0
+
+    def feed(self, chunk: bytes) -> Iterator[JsonObject]:
+        parts = chunk.split(b"\n")
+        for index, part in enumerate(parts):
+            self._size += len(part) + (index < len(parts) - 1)
+            if self._size > MAX_SSE_FRAME_BYTES:
+                raise _SSEUnavailable("Job event frame exceeded the size limit.")
+            self._line.extend(part)
+            if index == len(parts) - 1:
+                break
+            line = bytes(self._line).removesuffix(b"\r")
+            self._line.clear()
+            if not line:
+                data, self._data = self._data, []
+                self._size = 0
+                if data:
+                    try:
+                        payload = json.loads(b"\n".join(data))
+                    except (ValueError, UnicodeError, RecursionError):
+                        continue
+                    if isinstance(payload, dict):
+                        yield payload
+            elif line.startswith(b"data:"):
+                self._data.append(line[5:].removeprefix(b" "))
 
 
 class ScientificRunsClient:
@@ -309,33 +365,69 @@ class ScientificRunsClient:
         response = self.client.get_httpx_client().get(
             f"/api/v1/jobs/{quote(job_id, safe='')}"
         )
-        _raise_for_response(response, admission=False)
-        return _data(response.json()), _retry_after_seconds(
-            response.headers.get("Retry-After")
-        )
+        return _job_status(response)
+
+    def _poll_job(
+        self,
+        job_id: str,
+        *,
+        deadline: float,
+        cancelled: Callable[[], bool] | None,
+    ) -> tuple[JsonObject, float | None]:
+        _check_cancelled(cancelled)
+        client = self.client.get_httpx_client()
+        remaining = _check_deadline(deadline, self._clock)
+        try:
+            with client.stream(
+                "GET",
+                f"/api/v1/jobs/{quote(job_id, safe='')}",
+                timeout=_bounded_http_timeout(client.timeout, remaining),
+            ) as response:
+                _check_cancelled(cancelled)
+                _check_deadline(deadline, self._clock)
+                body = bytearray()
+                for chunk in response.iter_bytes():
+                    _check_cancelled(cancelled)
+                    _check_deadline(deadline, self._clock)
+                    body.extend(chunk)
+                _check_cancelled(cancelled)
+                _check_deadline(deadline, self._clock)
+                return _job_status(response, body)
+        except httpx.TimeoutException:
+            _check_cancelled(cancelled)
+            _check_deadline(deadline, self._clock)
+            raise
 
     def _stream_once(
         self,
         job_id: str,
         *,
         after_sequence: int,
-        timeout_seconds: int,
-    ) -> list[JsonObject]:
-        with self.client.get_httpx_client().stream(
+        deadline: float,
+        cancelled: Callable[[], bool] | None,
+    ) -> Generator[JsonObject, None, None]:
+        client = self.client.get_httpx_client()
+        remaining = _check_deadline(deadline, self._clock)
+        with client.stream(
             "GET",
             f"/api/v1/jobs/{quote(job_id, safe='')}/events/stream",
             params={
                 "after_sequence": after_sequence,
-                "timeout_seconds": timeout_seconds,
+                "timeout_seconds": max(1, min(30, int(remaining))),
             },
             headers={"Accept": "text/event-stream"},
+            timeout=_bounded_http_timeout(client.timeout, remaining),
         ) as response:
             if not response.is_success:
                 response.read()
             _raise_for_response(response, admission=False)
             if "text/event-stream" not in response.headers.get("content-type", ""):
                 raise _SSEUnavailable("Job event endpoint did not return SSE.")
-            return _sse_events(list(response.iter_lines()))
+            frames = _SSEFrames()
+            for chunk in response.iter_bytes():
+                _check_cancelled(cancelled)
+                _check_deadline(deadline, self._clock)
+                yield from frames.feed(chunk)
 
     def wait_for_job(
         self,
@@ -351,49 +443,68 @@ class ScientificRunsClient:
     ) -> JsonObject:
         deadline = self._clock() + timeout
         sequence = 0
-        poll_attempt = 0
+        poll_delay = min(initial_poll_interval, max_poll_interval)
         stream_enabled = use_sse
+        disconnects = 0
         last_state: str | None = None
         while True:
             _check_cancelled(cancelled)
             _check_deadline(deadline, self._clock)
             if stream_enabled:
                 try:
-                    remaining = max(1, min(30, int(deadline - self._clock())))
-                    events = self._stream_once(
-                        job_id,
-                        after_sequence=sequence,
-                        timeout_seconds=remaining,
-                    )
-                    for event in events:
-                        event_sequence = event.get("sequence")
-                        if isinstance(event_sequence, int):
-                            sequence = max(sequence, event_sequence)
-                        if on_event:
-                            on_event(event)
-                except (_SSEUnavailable, httpx.TransportError):
+                    with closing(
+                        self._stream_once(
+                            job_id,
+                            after_sequence=sequence,
+                            deadline=deadline,
+                            cancelled=cancelled,
+                        )
+                    ) as events:
+                        for event in events:
+                            _check_cancelled(cancelled)
+                            _check_deadline(deadline, self._clock)
+                            event_sequence = event.get("sequence")
+                            if (
+                                type(event_sequence) is int
+                                and event_sequence > sequence
+                            ):
+                                sequence = event_sequence
+                                if on_event:
+                                    on_event(event)
+                                _check_cancelled(cancelled)
+                    disconnects = 0
+                except _SSEUnavailable:
                     stream_enabled = False
+                except httpx.TransportError:
+                    disconnects += 1
+                    stream_enabled = disconnects < 2
+                except WorkflowTimeoutError:
+                    raise
                 except ScientificRunError as exc:
                     if exc.retryable:
                         stream_enabled = False
                     else:
                         raise
 
-            job, retry_after = self.get_job(job_id)
+            job, retry_after = self._poll_job(
+                job_id, deadline=deadline, cancelled=cancelled
+            )
+            _check_deadline(deadline, self._clock)
             state = str(job.get("state", ""))
             if state != last_state:
                 last_state = state
                 if on_state_change:
                     on_state_change(job)
+                    _check_deadline(deadline, self._clock)
             if _terminal_or_raise(job):
                 return job
             delay = retry_after
             if delay is None:
-                delay = min(
-                    max_poll_interval, initial_poll_interval * (2**poll_attempt)
+                delay = _jittered_poll_delay(
+                    poll_delay, max_poll_interval, self._random()
                 )
-                delay *= 0.75 + (self._random() * 0.5)
-            poll_attempt += 1
+            if poll_delay < max_poll_interval:
+                poll_delay = min(max_poll_interval, poll_delay * 2)
             self._sleep(min(delay, max(0.0, deadline - self._clock())))
 
     def _job_detail(self, job_id: str) -> JsonObject:
@@ -761,24 +872,23 @@ class AsyncScientificRunsClient:
         response = await self.client.get_async_httpx_client().get(
             f"/api/v1/jobs/{quote(job_id, safe='')}"
         )
-        _raise_for_response(response, admission=False)
-        return _data(response.json()), _retry_after_seconds(
-            response.headers.get("Retry-After")
-        )
+        return _job_status(response)
 
     async def _stream_once(
         self,
         job_id: str,
         *,
         after_sequence: int,
-        timeout_seconds: int,
-    ) -> list[JsonObject]:
+        deadline: float,
+        cancelled: Callable[[], bool] | None,
+    ) -> AsyncGenerator[JsonObject, None]:
+        remaining = _check_deadline(deadline, self._clock)
         async with self.client.get_async_httpx_client().stream(
             "GET",
             f"/api/v1/jobs/{quote(job_id, safe='')}/events/stream",
             params={
                 "after_sequence": after_sequence,
-                "timeout_seconds": timeout_seconds,
+                "timeout_seconds": max(1, min(30, int(remaining))),
             },
             headers={"Accept": "text/event-stream"},
         ) as response:
@@ -787,7 +897,12 @@ class AsyncScientificRunsClient:
             _raise_for_response(response, admission=False)
             if "text/event-stream" not in response.headers.get("content-type", ""):
                 raise _SSEUnavailable("Job event endpoint did not return SSE.")
-            return _sse_events([line async for line in response.aiter_lines()])
+            frames = _SSEFrames()
+            async for chunk in response.aiter_bytes():
+                _check_cancelled(cancelled)
+                _check_deadline(deadline, self._clock)
+                for event in frames.feed(chunk):
+                    yield event
 
     async def wait_for_job(
         self,
@@ -804,51 +919,77 @@ class AsyncScientificRunsClient:
         max_poll_interval: float = 8.0,
     ) -> JsonObject:
         deadline = self._clock() + timeout
-        sequence = 0
-        poll_attempt = 0
-        stream_enabled = use_sse
-        last_state: str | None = None
-        while True:
-            _check_cancelled(cancelled)
-            _check_deadline(deadline, self._clock)
-            if stream_enabled:
-                try:
-                    remaining = max(1, min(30, int(deadline - self._clock())))
-                    events = await self._stream_once(
-                        job_id,
-                        after_sequence=sequence,
-                        timeout_seconds=remaining,
-                    )
-                    for event in events:
-                        event_sequence = event.get("sequence")
-                        if isinstance(event_sequence, int):
-                            sequence = max(sequence, event_sequence)
-                        if on_event:
-                            await _maybe_await(on_event(event))
-                except (_SSEUnavailable, httpx.TransportError):
-                    stream_enabled = False
-                except ScientificRunError as exc:
-                    if exc.retryable:
-                        stream_enabled = False
-                    else:
-                        raise
+        timer = asyncio.timeout(timeout)
+        try:
+            async with timer:
+                sequence = 0
+                poll_delay = min(initial_poll_interval, max_poll_interval)
+                stream_enabled = use_sse
+                disconnects = 0
+                last_state: str | None = None
+                while True:
+                    _check_cancelled(cancelled)
+                    _check_deadline(deadline, self._clock)
+                    if stream_enabled:
+                        try:
+                            async with aclosing(
+                                self._stream_once(
+                                    job_id,
+                                    after_sequence=sequence,
+                                    deadline=deadline,
+                                    cancelled=cancelled,
+                                )
+                            ) as events:
+                                async for event in events:
+                                    _check_cancelled(cancelled)
+                                    _check_deadline(deadline, self._clock)
+                                    event_sequence = event.get("sequence")
+                                    if (
+                                        type(event_sequence) is int
+                                        and event_sequence > sequence
+                                    ):
+                                        sequence = event_sequence
+                                        if on_event:
+                                            await _maybe_await(on_event(event))
+                                        _check_cancelled(cancelled)
+                            disconnects = 0
+                        except _SSEUnavailable:
+                            stream_enabled = False
+                        except httpx.TransportError:
+                            disconnects += 1
+                            stream_enabled = disconnects < 2
+                        except WorkflowTimeoutError:
+                            raise
+                        except ScientificRunError as exc:
+                            if exc.retryable:
+                                stream_enabled = False
+                            else:
+                                raise
 
-            job, retry_after = await self.get_job(job_id)
-            state = str(job.get("state", ""))
-            if state != last_state:
-                last_state = state
-                if on_state_change:
-                    await _maybe_await(on_state_change(job))
-            if _terminal_or_raise(job):
-                return job
-            delay = retry_after
-            if delay is None:
-                delay = min(
-                    max_poll_interval, initial_poll_interval * (2**poll_attempt)
-                )
-                delay *= 0.75 + (self._random() * 0.5)
-            poll_attempt += 1
-            await self._sleep(min(delay, max(0.0, deadline - self._clock())))
+                    _check_cancelled(cancelled)
+                    _check_deadline(deadline, self._clock)
+                    job, retry_after = await self.get_job(job_id)
+                    _check_deadline(deadline, self._clock)
+                    state = str(job.get("state", ""))
+                    if state != last_state:
+                        last_state = state
+                        if on_state_change:
+                            await _maybe_await(on_state_change(job))
+                            _check_deadline(deadline, self._clock)
+                    if _terminal_or_raise(job):
+                        return job
+                    delay = retry_after
+                    if delay is None:
+                        delay = _jittered_poll_delay(
+                            poll_delay, max_poll_interval, self._random()
+                        )
+                    if poll_delay < max_poll_interval:
+                        poll_delay = min(max_poll_interval, poll_delay * 2)
+                    await self._sleep(min(delay, max(0.0, deadline - self._clock())))
+        except TimeoutError as exc:
+            if timer.expired():
+                raise _wait_timeout() from exc
+            raise
 
     async def _job_detail(self, job_id: str) -> JsonObject:
         response = await self.client.get_async_httpx_client().get(

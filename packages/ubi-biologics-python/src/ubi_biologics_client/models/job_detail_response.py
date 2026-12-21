@@ -84,14 +84,14 @@ class JobDetailResponse:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.artifact_response import ArtifactResponse
-        from ..models.job_attempt_response import JobAttemptResponse
+        from ..models.artifact_response import ArtifactResponse  # noqa: PLC0415
+        from ..models.job_attempt_response import JobAttemptResponse  # noqa: PLC0415
         from ..models.job_detail_response_lineage_item import (
-            JobDetailResponseLineageItem,
+            JobDetailResponseLineageItem,  # noqa: PLC0415
         )
-        from ..models.job_list_item_response import JobListItemResponse
-        from ..models.job_log_line_response import JobLogLineResponse
-        from ..models.run_response import RunResponse
+        from ..models.job_list_item_response import JobListItemResponse  # noqa: PLC0415
+        from ..models.job_log_line_response import JobLogLineResponse  # noqa: PLC0415
+        from ..models.run_response import RunResponse  # noqa: PLC0415
 
         d = dict(src_dict)
         artifacts = []

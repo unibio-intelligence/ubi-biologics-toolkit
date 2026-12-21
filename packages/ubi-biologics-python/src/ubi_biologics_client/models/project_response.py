@@ -76,7 +76,7 @@ class ProjectResponse:
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.project_response_purge_error_type_0 import (
-            ProjectResponsePurgeErrorType0,
+            ProjectResponsePurgeErrorType0,  # noqa: PLC0415
         )
 
         created_at = self.created_at
@@ -205,9 +205,11 @@ class ProjectResponse:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.project_response_purge_error_type_0 import (
-            ProjectResponsePurgeErrorType0,
+            ProjectResponsePurgeErrorType0,  # noqa: PLC0415
         )
-        from ..models.project_response_settings import ProjectResponseSettings
+        from ..models.project_response_settings import (
+            ProjectResponseSettings,  # noqa: PLC0415
+        )
 
         d = dict(src_dict)
         created_at = d.pop("created_at")

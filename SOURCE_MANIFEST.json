@@ -78,7 +78,8 @@
     {
       "path": "/api/openapi.json",
       "repository": "ubi-biologics-hosted",
-      "sha256": "330a625aa3e3456b9540744ba224ead6d75c85f9b2673156a3b6d1d5dcc5862a"
+      "revision": "ccfe1a85f3d7135e6246ab95efc4b9d5da9e614f",
+      "sha256": "1946392053889207e26a60497d587b894c341b4787ee859dd3aabd5420397625"
     },
     {
       "path": "sdk/python/ubi_biologics_workflows/__init__.py",
@@ -88,22 +89,26 @@
     {
       "path": "sdk/python/ubi_biologics_workflows/scientific_runs.py",
       "repository": "ubi-biologics",
-      "sha256": "7ce626f5de077261a5ead69fd3b36524350e82e13fc67d8da66d34719d310cbc"
+      "revision": "05619d7a00f51fbd28c9b7543d342c5e973f5420",
+      "sha256": "edca6c5d8200f51e4d7cfbe965db3715194e20137718ee731dca18c467e402ac"
     },
     {
       "path": "backend/tests/test_python_sdk_scientific_runs.py",
       "repository": "ubi-biologics",
-      "sha256": "d6f4fc0cea8c2a6ab5310bc794394c699f9c28baf78b0a87153e6f34518d7b0d"
+      "revision": "05619d7a00f51fbd28c9b7543d342c5e973f5420",
+      "sha256": "8af61b5de2a85f42bb4b716f4b5530db0bf014cb01de6934197e618fd51ffe93"
     },
     {
       "path": "sdk/typescript/scientific-runs.ts",
       "repository": "ubi-biologics",
-      "sha256": "f691440fa9f263369501340f587a00132824f75a560cc71d913a7666952e25c0"
+      "revision": "05619d7a00f51fbd28c9b7543d342c5e973f5420",
+      "sha256": "17615ab30a5743d982ba011a3e2e103720de72399c5156802194fca64109ddef"
     },
     {
       "path": "sdk/typescript/scientific-runs.test.ts",
       "repository": "ubi-biologics",
-      "sha256": "5aa564383d4b80a4e1f2bc9616653e3f18b684937517dd27fff52c89ca05c753"
+      "revision": "05619d7a00f51fbd28c9b7543d342c5e973f5420",
+      "sha256": "a5ef7fdeaf8e2d6f7dd3c29ee22bb718089fb9e24f7c99bae2fa9d1e578bd42a"
     }
   ],
   "upstream_revisions": {

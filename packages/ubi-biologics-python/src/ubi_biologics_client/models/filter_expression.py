@@ -58,7 +58,7 @@ class FilterExpression:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.filter_predicate import FilterPredicate
+        from ..models.filter_predicate import FilterPredicate  # noqa: PLC0415
 
         d = dict(src_dict)
         combinator = d.pop("combinator", UNSET)

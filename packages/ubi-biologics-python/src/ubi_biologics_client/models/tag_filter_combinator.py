@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class TagFilterCombinator(str, Enum):
+class TagFilterCombinator(StrEnum):
     ALL = "all"
     ANY = "any"
 

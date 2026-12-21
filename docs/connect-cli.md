@@ -19,9 +19,17 @@ checks the hosted connection and tool discovery.
 
 ## Grant read access
 
-Open [AI connections](https://biologics.unibiointelligence.com/agent-studio) in
-the same account. Inspect an existing connection before creating another one.
-For an initial read check, use these settings:
+In the same account, open
+[Agent Studio](https://biologics.unibiointelligence.com/agent-studio?advanced=1),
+select the Organization that owns your Project, and open **AI connections**.
+Creating a connection there requires owner or administrator access to that
+Organization. Personal workspaces can redirect to **Connected apps**, whose
+assistant profiles are for Codex, ChatGPT, and Claude Code. If the redirect
+persists or the grant form is unavailable, contact [support](support.md) to
+confirm native CLI access for your account.
+
+Inspect an existing native CLI connection before creating another one. Use
+these settings for an initial read check.
 
 | Setting | Value |
 | --- | --- |
@@ -41,14 +49,15 @@ its own client ID; the Codex and ChatGPT client IDs describe different clients.
 Verify the saved connection through the CLI:
 
 ```bash
-ubi-biologics-cli platform_whoami
+ubi-biologics-cli get_account '{"require_login":true}'
 ubi-biologics-cli list_projects
 ```
 
-Identity should report `verified_mcp_grant`, read permission, the exact client
-and service above, your chosen Project and a zero-credit budget. Project listing
-must stay within that scope. Scientific preview and submission require separate
-execution consent; the read connection does not permit paid work.
+In `get_account`, check that `mode` is `authenticated` and `identity.status` is
+`available`. In **AI connections**, check the saved grant for read permission,
+the exact client and service above, your chosen Project and a zero-credit budget.
+`list_projects` should return only that Project. Scientific preview and
+submission require separate execution consent.
 
 ## Resolve connection errors
 
@@ -65,7 +74,7 @@ choose the intended account in its browser login and reconnect:
 ```bash
 ubi-biologics-cli logout --forget-local
 ubi-biologics-cli login
-ubi-biologics-cli platform_whoami
+ubi-biologics-cli get_account '{"require_login":true}'
 ```
 
 `--forget-local` removes only this resource/client's local saved credentials;

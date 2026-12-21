@@ -42,8 +42,8 @@ class DatasetQueryRequest:
     tag_filter: DatasetTagFilter | None | Unset = UNSET
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.dataset_tag_filter import DatasetTagFilter
-        from ..models.filter_expression import FilterExpression
+        from ..models.dataset_tag_filter import DatasetTagFilter  # noqa: PLC0415
+        from ..models.filter_expression import FilterExpression  # noqa: PLC0415
 
         cursor: None | str | Unset
         if isinstance(self.cursor, Unset):
@@ -127,9 +127,9 @@ class DatasetQueryRequest:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.dataset_tag_filter import DatasetTagFilter
-        from ..models.filter_expression import FilterExpression
-        from ..models.sort_expression import SortExpression
+        from ..models.dataset_tag_filter import DatasetTagFilter  # noqa: PLC0415
+        from ..models.filter_expression import FilterExpression  # noqa: PLC0415
+        from ..models.sort_expression import SortExpression  # noqa: PLC0415
 
         d = dict(src_dict)
 

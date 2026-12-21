@@ -80,7 +80,7 @@ class ProjectCreateRequest:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.project_create_request_settings import (
-            ProjectCreateRequestSettings,
+            ProjectCreateRequestSettings,  # noqa: PLC0415
         )
 
         d = dict(src_dict)

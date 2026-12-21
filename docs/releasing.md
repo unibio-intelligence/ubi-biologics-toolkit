@@ -1,13 +1,14 @@
 # Release preparation
 
-**Publication is on hold.** The public ubi-biologics-toolkit repository is empty.
-Do not push source, branches or tags, or publish packages/images without a new
-explicit owner instruction. CI verifies only; it has no publishing jobs or credentials.
+The first public release is
+[v0.1.0-alpha.1](https://github.com/unibio-intelligence/ubi-biologics-toolkit/releases/tag/v0.1.0-alpha.1).
+The owner's authorization covered that exact candidate. Obtain explicit owner
+authorization for each future publication. CI verifies the toolkit without
+publishing artifacts.
 
-The canonical source is private ubi-tools/distribution/ubi-biologics-toolkit/.
-Implement community fixes privately and export only this reviewed subtree with
-fresh public history. The old combined Methods candidate and model evidence are
-historical private records. QSPQuest owns the maintained standalone models.
+Develop fixes in the authoritative private source and prepare a focused export
+against the current public default branch. QSPQuest owns the maintained standalone
+models.
 
 Before selecting a release:
 
@@ -25,8 +26,7 @@ Before selecting a release:
    qualify named scientific reads or executions. Complete the separate
    [project-scoped AI connection](connect-cli.md), verify identity and Project
    reads, and retain the resolved client/resource/permission/expiry/budget bounds.
-   Keep a deployment mismatch as
-   an explicit gate; do not add compatibility aliases to make the check pass.
+   Resolve deployment mismatches before publication.
 3. Build both Python wheels/source distributions and the local TypeScript tarball.
    Install outside the source checkout; verify imports, CLI help and workflow exports.
 4. Create the deterministic source archive with scripts/package-release.py, verify
@@ -40,14 +40,13 @@ Before selecting a release:
 uv build --package ubi-biologics-cli
 uv build --package ubi-biologics-python
 (cd packages/ubi-biologics-typescript && npm pack --pack-destination ../../dist)
-uv run python scripts/package-release.py --output dist/ubi-biologics-toolkit-0.1.0-alpha.1.tar.gz
+uv run python scripts/package-release.py --output dist/ubi-biologics-toolkit-source.tar.gz
 docker build -f Dockerfile.verify -t ubi-biologics-toolkit:verify .
 ```
 
-When separately authorized, export the exact reviewed archive to
-unibio-intelligence/ubi-biologics-toolkit with fresh public history. GitHub is
-the only distribution destination. Record released versions and immutable
-checksums; users install from the checkout or locally built package files.
+After authorization, open a public pull request for the reviewed export and
+merge it once the required review and checks pass. Attach the reviewed artifacts
+and their checksums to the versioned GitHub release.
 
 Do not publish to npm or PyPI. Registry sign-in, package-name reservation,
 publisher verification and registry tokens are outside the current release.

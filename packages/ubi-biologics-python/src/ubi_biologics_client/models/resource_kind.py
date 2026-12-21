@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class ResourceKind(str, Enum):
+class ResourceKind(StrEnum):
     ARTIFACT = "artifact"
     ASSET = "asset"
     DATASET = "dataset"

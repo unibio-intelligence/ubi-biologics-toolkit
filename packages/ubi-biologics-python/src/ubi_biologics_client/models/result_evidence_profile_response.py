@@ -90,9 +90,11 @@ class ResultEvidenceProfileResponse:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.result_evidence_class_definition_response import (
-            ResultEvidenceClassDefinitionResponse,
+            ResultEvidenceClassDefinitionResponse,  # noqa: PLC0415
         )
-        from ..models.result_evidence_entry_response import ResultEvidenceEntryResponse
+        from ..models.result_evidence_entry_response import (
+            ResultEvidenceEntryResponse,  # noqa: PLC0415
+        )
 
         d = dict(src_dict)
         capability_id = d.pop("capability_id")

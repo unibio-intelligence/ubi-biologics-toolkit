@@ -1247,6 +1247,17 @@
         "title": "CredentialRateLimitStatus",
         "type": "object"
       },
+      "CreditChargeState": {
+        "description": "Where a Job's fixed credit price stands in the charge lifecycle.",
+        "enum": [
+          "reserved",
+          "charged",
+          "released",
+          "unavailable"
+        ],
+        "title": "CreditChargeState",
+        "type": "string"
+      },
       "DatasetColumnDefinition": {
         "additionalProperties": false,
         "properties": {
@@ -2383,6 +2394,91 @@
         "title": "JobAttemptState",
         "type": "string"
       },
+      "JobCreditReceiptResponse": {
+        "additionalProperties": false,
+        "description": "Explicit credit figures for one Job; null means the figure is unavailable.",
+        "properties": {
+          "accepted_credits": {
+            "description": "Fixed price snapshotted on the Job when it was accepted.",
+            "minimum": 0.0,
+            "title": "Accepted Credits",
+            "type": "integer"
+          },
+          "billing_unit": {
+            "const": "credits",
+            "default": "credits",
+            "title": "Billing Unit",
+            "type": "string"
+          },
+          "charge_state": {
+            "$ref": "#/components/schemas/CreditChargeState"
+          },
+          "charged_credits": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Credits charged; null when unavailable.",
+            "title": "Charged Credits"
+          },
+          "estimated_credits": {
+            "description": "Fixed price shown before submission.",
+            "minimum": 0.0,
+            "title": "Estimated Credits",
+            "type": "integer"
+          },
+          "refunded_credits": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Credits refunded; null when unavailable.",
+            "title": "Refunded Credits"
+          },
+          "released_credits": {
+            "description": "Reservation released because the Job never started.",
+            "minimum": 0.0,
+            "title": "Released Credits",
+            "type": "integer"
+          },
+          "statement": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Statement",
+            "type": "string"
+          },
+          "unavailable_figures": {
+            "items": {
+              "enum": [
+                "charged_credits",
+                "refunded_credits"
+              ],
+              "type": "string"
+            },
+            "title": "Unavailable Figures",
+            "type": "array"
+          }
+        },
+        "required": [
+          "charge_state",
+          "estimated_credits",
+          "accepted_credits",
+          "released_credits",
+          "statement"
+        ],
+        "title": "JobCreditReceiptResponse",
+        "type": "object"
+      },
       "JobDetailResponse": {
         "additionalProperties": false,
         "description": "Complete authorized review context for one Job.",
@@ -2678,6 +2774,16 @@
             "title": "Publication State",
             "type": "string"
           },
+          "queue_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobQueueStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "resource_class": {
             "title": "Resource Class",
             "type": "string"
@@ -2813,6 +2919,71 @@
         "title": "JobOutputLink",
         "type": "object"
       },
+      "JobQueueReason": {
+        "description": "Why a Job that has not started is still waiting.",
+        "enum": [
+          "starting_compute",
+          "waiting_for_worker",
+          "retry_backoff",
+          "cancellation_pending",
+          "start_deadline_passed"
+        ],
+        "title": "JobQueueReason",
+        "type": "string"
+      },
+      "JobQueueStatus": {
+        "additionalProperties": false,
+        "description": "Actionable waiting state for a Job that no worker has started yet.",
+        "properties": {
+          "deadline_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline Action"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "poll_after_seconds": {
+            "minimum": 1.0,
+            "title": "Poll After Seconds",
+            "type": "integer"
+          },
+          "queued_seconds": {
+            "minimum": 0.0,
+            "title": "Queued Seconds",
+            "type": "number"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/JobQueueReason"
+          },
+          "start_deadline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Deadline"
+          }
+        },
+        "required": [
+          "reason",
+          "message",
+          "queued_seconds",
+          "poll_after_seconds"
+        ],
+        "title": "JobQueueStatus",
+        "type": "object"
+      },
       "JobResponse": {
         "additionalProperties": false,
         "properties": {
@@ -2839,6 +3010,9 @@
             "title": "Created At",
             "type": "string"
           },
+          "credits": {
+            "$ref": "#/components/schemas/JobCreditReceiptResponse"
+          },
           "destination_project_id": {
             "title": "Destination Project Id",
             "type": "string"
@@ -2857,6 +3031,16 @@
           "publication_state": {
             "title": "Publication State",
             "type": "string"
+          },
+          "queue_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobQueueStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "resource_class": {
             "title": "Resource Class",
@@ -2891,6 +3075,7 @@
           "attempt_count",
           "max_attempts",
           "pricing",
+          "credits",
           "cancellation_requested",
           "publication_state",
           "staged_outputs",
@@ -3667,6 +3852,88 @@
         "title": "RunCreateRequest",
         "type": "object"
       },
+      "RunCreditReceiptResponse": {
+        "additionalProperties": false,
+        "description": "Sum of the Job credit receipts for one Run submission.",
+        "properties": {
+          "accepted_credits": {
+            "minimum": 0.0,
+            "title": "Accepted Credits",
+            "type": "integer"
+          },
+          "billing_unit": {
+            "const": "credits",
+            "default": "credits",
+            "title": "Billing Unit",
+            "type": "string"
+          },
+          "charged_credits": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charged Credits"
+          },
+          "estimated_credits": {
+            "minimum": 0.0,
+            "title": "Estimated Credits",
+            "type": "integer"
+          },
+          "job_count": {
+            "minimum": 0.0,
+            "title": "Job Count",
+            "type": "integer"
+          },
+          "refunded_credits": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refunded Credits"
+          },
+          "released_credits": {
+            "minimum": 0.0,
+            "title": "Released Credits",
+            "type": "integer"
+          },
+          "statement": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Statement",
+            "type": "string"
+          },
+          "unavailable_figures": {
+            "items": {
+              "enum": [
+                "charged_credits",
+                "refunded_credits"
+              ],
+              "type": "string"
+            },
+            "title": "Unavailable Figures",
+            "type": "array"
+          }
+        },
+        "required": [
+          "job_count",
+          "estimated_credits",
+          "accepted_credits",
+          "released_credits",
+          "statement"
+        ],
+        "title": "RunCreditReceiptResponse",
+        "type": "object"
+      },
       "RunExecuteRequest": {
         "additionalProperties": false,
         "properties": {
@@ -3913,6 +4180,17 @@
             "title": "Created At",
             "type": "string"
           },
+          "credits": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunCreditReceiptResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Credit receipt totals over this Run's Jobs. Returned by get_run and Run submission; null where a response does not load the Run's Jobs."
+          },
           "destination_project_id": {
             "title": "Destination Project Id",
             "type": "string"
@@ -4018,6 +4296,9 @@
       "RunSubmissionResponse": {
         "additionalProperties": false,
         "properties": {
+          "credits": {
+            "$ref": "#/components/schemas/RunCreditReceiptResponse"
+          },
           "expected_outputs": {
             "items": {
               "$ref": "#/components/schemas/CapabilityOutputResponse"
@@ -4051,6 +4332,7 @@
           "run",
           "jobs",
           "pricing",
+          "credits",
           "expected_outputs",
           "status_href",
           "workbench_href"
@@ -4154,6 +4436,19 @@
             "minimum": 0.0,
             "title": "Gpu Scientific Jobs",
             "type": "integer"
+          },
+          "monthly_gpu_scientific_jobs": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Gpu Scientific Jobs"
           },
           "monthly_scientific_credits": {
             "maximum": 1000000000.0,
@@ -4327,6 +4622,16 @@
           },
           "usage_plan": {
             "$ref": "#/components/schemas/UsagePlan"
+          },
+          "workspace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkspaceContextResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -4337,6 +4642,45 @@
           "effective_scopes"
         ],
         "title": "WhoAmIResponse",
+        "type": "object"
+      },
+      "WorkspaceContextResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "enum": [
+              "personal",
+              "organization"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "organization_management_enabled": {
+            "default": false,
+            "title": "Organization Management Enabled",
+            "type": "boolean"
+          },
+          "personal_organization_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Personal Organization Id"
+          },
+          "personal_references_enabled": {
+            "default": false,
+            "title": "Personal References Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "title": "WorkspaceContextResponse",
         "type": "object"
       }
     },
@@ -10451,6 +10795,27 @@
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
+            }
+          },
+          {
+            "description": "Match a whole project name without regard to case.",
+            "in": "query",
+            "name": "exact_name",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Match a whole project name without regard to case.",
+              "title": "Exact Name"
             }
           }
         ],

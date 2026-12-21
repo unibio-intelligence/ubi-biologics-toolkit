@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class CapabilityRowScopeContractResponseEmptyScopePolicy(str, Enum):
+class CapabilityRowScopeContractResponseEmptyScopePolicy(StrEnum):
     NOT_APPLICABLE = "not_applicable"
     REJECT = "reject"
 

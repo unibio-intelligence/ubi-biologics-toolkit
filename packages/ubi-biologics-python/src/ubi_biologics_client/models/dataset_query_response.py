@@ -85,8 +85,10 @@ class DatasetQueryResponse:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.dataset_column_response import DatasetColumnResponse
-        from ..models.dataset_row_response import DatasetRowResponse
+        from ..models.dataset_column_response import (
+            DatasetColumnResponse,  # noqa: PLC0415
+        )
+        from ..models.dataset_row_response import DatasetRowResponse  # noqa: PLC0415
 
         d = dict(src_dict)
         columns = []

@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class ResultEvidenceProfileResponseProfileSource(str, Enum):
+class ResultEvidenceProfileResponseProfileSource(StrEnum):
     CAPABILITY = "capability"
     TOOL = "tool"
 

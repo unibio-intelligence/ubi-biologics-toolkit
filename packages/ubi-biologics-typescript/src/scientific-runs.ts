@@ -96,15 +96,15 @@ function defaultSleep(milliseconds: number, signal?: AbortSignal): Promise<void>
 			reject(new DOMException('Aborted', 'AbortError'));
 			return;
 		}
-		const timer = setTimeout(resolve, milliseconds);
-		signal?.addEventListener(
-			'abort',
-			() => {
-				clearTimeout(timer);
-				reject(new DOMException('Aborted', 'AbortError'));
-			},
-			{ once: true }
-		);
+		const abort = () => {
+			clearTimeout(timer);
+			reject(new DOMException('Aborted', 'AbortError'));
+		};
+		const timer = setTimeout(() => {
+			signal?.removeEventListener('abort', abort);
+			resolve();
+		}, milliseconds);
+		signal?.addEventListener('abort', abort, { once: true });
 	});
 }
 
@@ -119,6 +119,9 @@ function retryAfterMilliseconds(value: string | null): number | undefined {
 function isAbort(error: unknown): boolean {
 	return error instanceof DOMException && error.name === 'AbortError';
 }
+
+const MAX_SSE_FRAME_CHARS = 1024 * 1024;
+class SSEUnavailable extends Error {}
 
 export class ScientificRunsClient {
 	private readonly baseUrl: string;
@@ -321,87 +324,147 @@ export class ScientificRunsClient {
 		return true;
 	}
 
-	private async sseOnce(
+	private async *sseOnce(
 		jobId: string,
 		afterSequence: number,
 		timeoutSeconds: number,
 		signal?: AbortSignal
-	): Promise<JobEvent[]> {
+	): AsyncGenerator<JobEvent> {
 		const response = await this.request(
 			`/api/v1/jobs/${encodeURIComponent(jobId)}/events/stream?after_sequence=${afterSequence}&timeout_seconds=${timeoutSeconds}`,
 			{ headers: { Accept: 'text/event-stream' }, signal }
 		);
 		if (!response.body || !response.headers.get('content-type')?.includes('text/event-stream')) {
-			throw new TypeError('SSE stream is unavailable.');
+			await response.body?.cancel();
+			throw new SSEUnavailable('Job event endpoint did not return SSE.');
 		}
 		const reader = response.body.getReader();
 		const decoder = new TextDecoder();
-		let text = '';
-		while (true) {
-			const { done, value } = await reader.read();
-			if (done) break;
-			text += decoder.decode(value, { stream: true });
-		}
-		text += decoder.decode();
-		const events: JobEvent[] = [];
-		for (const block of text.split(/\r?\n\r?\n/)) {
-			const data = block
-				.split(/\r?\n/)
-				.filter((line) => line.startsWith('data:'))
-				.map((line) => line.slice(5).trimStart())
-				.join('\n');
-			if (!data) continue;
-			try {
-				events.push(JSON.parse(data) as JobEvent);
-			} catch {
-				// Ignore malformed individual events; the durable Job GET remains authoritative.
+		let line = '';
+		let data: string[] = [];
+		let size = 0;
+		let closed = false;
+		try {
+			while (true) {
+				const { done, value } = await reader.read();
+				if (done) {
+					closed = true;
+					break;
+				}
+				const parts = decoder.decode(value, { stream: true }).split('\n');
+				for (let index = 0; index < parts.length; index++) {
+					const part = parts[index];
+					size += part.length + (index < parts.length - 1 ? 1 : 0);
+					if (size > MAX_SSE_FRAME_CHARS) throw new SSEUnavailable('Job event frame exceeded the size limit.');
+					line += part;
+					if (index === parts.length - 1) break;
+					const complete = line.endsWith('\r') ? line.slice(0, -1) : line;
+					line = '';
+					if (!complete) {
+						const payload = data.join('\n');
+						data = [];
+						size = 0;
+						if (!payload) continue;
+						let event: JobEvent;
+						try {
+							event = JSON.parse(payload) as JobEvent;
+						} catch {
+							continue;
+						}
+						if (event && Number.isSafeInteger(event.sequence)) yield event;
+					} else if (complete.startsWith('data:')) {
+						data.push(complete.slice(5).replace(/^ /, ''));
+					}
+				}
 			}
+		} finally {
+			if (!closed) await reader.cancel().catch(() => undefined);
+			reader.releaseLock();
 		}
-		return events;
 	}
 
 	async waitForJob(jobId: string, options: WaitOptions = {}): Promise<Job> {
 		const deadline = Date.now() + (options.timeoutMs ?? 3_600_000);
+		this.checkDeadline(deadline, options.signal);
+		const controller = new AbortController();
+		const signal = options.signal
+			? AbortSignal.any([options.signal, controller.signal])
+			: controller.signal;
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const armDeadline = () => {
+			const remaining = deadline - Date.now();
+			if (remaining <= 0) controller.abort();
+			else timer = setTimeout(armDeadline, Math.min(remaining, 2_147_483_647));
+		};
+		if (Number.isFinite(deadline)) armDeadline();
+		try {
+			return await this.waitForJobUntil(jobId, options, deadline, signal);
+		} catch (error) {
+			this.checkDeadline(deadline, options.signal);
+			throw error;
+		} finally {
+			clearTimeout(timer);
+		}
+	}
+
+	private async waitForJobUntil(
+		jobId: string,
+		options: WaitOptions,
+		deadline: number,
+		signal: AbortSignal
+	): Promise<Job> {
 		let sequence = 0;
-		let pollAttempt = 0;
+		const maxPollMs = options.maxPollMs ?? 8000;
+		let pollDelay = Math.min(options.initialPollMs ?? 500, maxPollMs);
 		let streamEnabled = options.useSse ?? true;
+		let disconnects = 0;
 		let lastState: Job['state'] | undefined;
 		while (true) {
 			this.checkDeadline(deadline, options.signal);
 			if (streamEnabled) {
 				try {
 					const seconds = Math.max(1, Math.min(30, Math.floor((deadline - Date.now()) / 1000)));
-					for (const event of await this.sseOnce(jobId, sequence, seconds, options.signal)) {
-						sequence = Math.max(sequence, event.sequence);
+					for await (const event of this.sseOnce(jobId, sequence, seconds, signal)) {
+						this.checkDeadline(deadline, options.signal);
+						if (event.sequence <= sequence) continue;
+						sequence = event.sequence;
 						await options.onEvent?.(event);
+						this.checkDeadline(deadline, options.signal);
 					}
+					disconnects = 0;
 				} catch (error) {
+					this.checkDeadline(deadline, options.signal);
 					if (isAbort(error)) throw this.cancelled();
 					if (error instanceof ScientificRunError && !error.retryable) throw error;
-					streamEnabled = false;
+					if (error instanceof SSEUnavailable || error instanceof ScientificRunError) streamEnabled = false;
+					else if (error instanceof TypeError) streamEnabled = ++disconnects < 2;
+					else throw error;
 				}
 			}
 
+			this.checkDeadline(deadline, options.signal);
 			const { data: job, response } = await this.jsonData<Job>(
 				`/api/v1/jobs/${encodeURIComponent(jobId)}`,
-				{ signal: options.signal, cache: 'no-store' }
+				{ signal, cache: 'no-store' }
 			);
+			this.checkDeadline(deadline, options.signal);
 			if (job.state !== lastState) {
 				lastState = job.state;
 				await options.onStateChange?.(job);
+				this.checkDeadline(deadline, options.signal);
 			}
 			if (this.terminal(job)) return job;
 			let delay = retryAfterMilliseconds(response.headers.get('Retry-After'));
 			if (delay === undefined) {
-				delay = Math.min(
-					options.maxPollMs ?? 8000,
-					(options.initialPollMs ?? 500) * 2 ** pollAttempt
-				);
-				delay *= 0.75 + this.random() * 0.5;
+				const lower = pollDelay * 0.75;
+				const upper = Math.min(maxPollMs, pollDelay * 1.25);
+				delay = lower + (upper - lower) * this.random();
 			}
-			pollAttempt += 1;
+			if (pollDelay < maxPollMs) {
+				pollDelay = Math.min(maxPollMs, pollDelay * 2);
+			}
 			try {
-				await this.sleep(Math.min(delay, Math.max(0, deadline - Date.now())), options.signal);
+				await this.sleep(Math.min(delay, Math.max(0, deadline - Date.now())), signal);
 			} catch (error) {
 				if (isAbort(error)) throw this.cancelled();
 				throw error;

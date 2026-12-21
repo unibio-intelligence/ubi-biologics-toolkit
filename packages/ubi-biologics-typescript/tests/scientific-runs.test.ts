@@ -187,7 +187,7 @@ test('SSE failure falls back to Retry-After-aware polling', async () => {
 			const url = new URL(String(input));
 			if (url.pathname.endsWith('/events/stream')) return Response.json({ no: 'stream' });
 			if (url.pathname === '/api/v1/jobs/job_1') {
-				return Response.json(envelope(states.shift()), { headers: { 'Retry-After': '0.01' } });
+				return Response.json(envelope(states.shift()), { headers: { 'Retry-After': '3' } });
 			}
 			throw new Error(`Unexpected request: ${url}`);
 		},
@@ -196,9 +196,39 @@ test('SSE failure falls back to Retry-After-aware polling', async () => {
 		}
 	});
 
-	assert.equal((await client.waitForJob('job_1')).state, 'succeeded');
-	assert.deepEqual(sleeps, [10]);
+	assert.equal((await client.waitForJob('job_1', { maxPollMs: 2000 })).state, 'succeeded');
+	assert.deepEqual(sleeps, [3000]);
 });
+
+for (const initialPollMs of [500, 0]) {
+	test(`long polling keeps intervals bounded with ${initialPollMs} ms initial delay`, async () => {
+		let polls = 0;
+		const sleeps: number[] = [];
+		const client = new ScientificRunsClient({
+			baseUrl: 'https://example.test',
+			accessToken: () => 'token',
+			random: () => 0.95,
+			fetch: async (input, init) => {
+				assert.equal(new URL(String(input)).pathname, '/api/v1/jobs/job_1');
+				assert.equal(init?.method ?? 'GET', 'GET');
+				polls += 1;
+				return Response.json(envelope(polls === 1101 ? job() : job('running', 'pending')));
+			},
+			sleep: async (ms) => {
+				sleeps.push(ms);
+			}
+		});
+
+		assert.equal(
+			(await client.waitForJob('job_1', { useSse: false, initialPollMs, maxPollMs: 2000 })).state,
+			'succeeded'
+		);
+		assert.equal(polls, 1101);
+		assert.deepEqual(sleeps.slice(0, 3), initialPollMs ? [612.5, 1225, 1975] : [0, 0, 0]);
+		assert.ok(sleeps.every((ms) => Number.isFinite(ms) && ms >= 0 && ms <= 2000));
+		assert.equal(sleeps.at(-1), initialPollMs ? 1975 : 0);
+	});
+}
 
 test('terminal execution and publication failures are typed', async () => {
 	for (const [terminal, ErrorType] of [
@@ -217,3 +247,95 @@ test('terminal execution and publication failures are typed', async () => {
 		await assert.rejects(() => client.waitForJob('job_1', { useSse: false }), ErrorType);
 	}
 });
+
+for (const mode of ['reconnect', 'cancelled', 'oversized'] as const) {
+	test(`streams progress before close and handles ${mode}`, async () => {
+		const seen: number[] = [];
+		const cursors: Array<string | null> = [];
+		const controller = new AbortController();
+		const encoder = new TextEncoder();
+		let polls = 0;
+		let stopped = false;
+		const client = new ScientificRunsClient({
+			baseUrl: 'https://example.test',
+			accessToken: () => 'token',
+			sleep: async () => {},
+			fetch: async (input, init) => {
+				const url = new URL(String(input));
+				if (!url.pathname.endsWith('/events/stream')) {
+					assert.equal(init?.method ?? 'GET', 'GET');
+					assert.equal(url.pathname, '/api/v1/jobs/job_1');
+					polls++;
+					return Response.json(envelope(job(mode === 'reconnect' && polls === 1 ? 'running' : 'succeeded')));
+				}
+				cursors.push(url.searchParams.get('after_sequence'));
+				let chunk = 0;
+				const stream = new ReadableStream<Uint8Array>({
+					pull(streamController) {
+						if (mode === 'oversized') {
+							assert.equal(chunk++, 0, 'Reader must close before asking for more oversized data');
+							streamController.enqueue(encoder.encode('data: ' + 'x'.repeat(1024 * 1024)));
+						} else if (cursors.length === 2) {
+							streamController.enqueue(encoder.encode('data: {"sequence":2}\n\ndata: {"sequence":3}\n\n'));
+							streamController.close();
+						} else {
+							const parts = [
+								'id: 1\r\ndata: {"seq',
+								'uence":1}\r\n\r',
+								'\ndata: {"sequence":',
+								'2}\n\n'
+							];
+							if (chunk === 3) assert.deepEqual(seen, [1], 'First event must arrive before another read');
+							if (chunk < parts.length) streamController.enqueue(encoder.encode(parts[chunk++]));
+							else {
+								assert.deepEqual(seen, [1, 2], 'Both events must arrive while the stream is open');
+								streamController.error(new TypeError('synthetic disconnect'));
+							}
+						}
+					},
+					cancel() {
+						stopped = true;
+					}
+				}, { highWaterMark: 0 });
+				return new Response(stream, { headers: { 'content-type': 'text/event-stream' } });
+			}
+		});
+		const wait = client.waitForJob('job_1', {
+			signal: controller.signal,
+			onEvent: (event) => {
+				seen.push(event.sequence);
+				if (mode === 'cancelled') controller.abort();
+			}
+		});
+		if (mode === 'cancelled') {
+			await assert.rejects(wait, { code: 'LOCAL_WAIT_CANCELLED' });
+			assert.deepEqual([cursors, seen, polls, stopped], [['0'], [1], 0, true]);
+		} else {
+			assert.equal((await wait).state, 'succeeded');
+			if (mode === 'reconnect') assert.deepEqual([cursors, seen, polls], [['0', '2'], [1, 2, 3], 2]);
+			else assert.deepEqual([cursors, seen, polls, stopped], [['0'], [], 1, true]);
+		}
+	});
+}
+
+for (const useSse of [true, false]) {
+	test(`a local deadline aborts a pending ${useSse ? 'event stream' : 'status read'}`, async () => {
+		const paths: string[] = [];
+		const client = new ScientificRunsClient({
+			baseUrl: 'https://example.test',
+			accessToken: () => 'token',
+			fetch: async (input, init) => {
+				paths.push(new URL(String(input)).pathname);
+				const signal = init?.signal;
+				assert.ok(signal);
+				return new Promise<Response>((_, reject) => {
+					signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+				});
+			}
+		});
+		await assert.rejects(client.waitForJob('job_1', { useSse, timeoutMs: 30 }), {
+			code: 'LOCAL_WAIT_TIMEOUT'
+		});
+		assert.deepEqual(paths, [useSse ? '/api/v1/jobs/job_1/events/stream' : '/api/v1/jobs/job_1']);
+	});
+}

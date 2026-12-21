@@ -123,7 +123,9 @@ class ArtifactResponse:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.artifact_response_metadata import ArtifactResponseMetadata
+        from ..models.artifact_response_metadata import (
+            ArtifactResponseMetadata,  # noqa: PLC0415
+        )
 
         d = dict(src_dict)
         checksum_hex = d.pop("checksum_hex")

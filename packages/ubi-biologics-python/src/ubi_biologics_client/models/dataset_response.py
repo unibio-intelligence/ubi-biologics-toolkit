@@ -49,7 +49,9 @@ class DatasetResponse:
     folder_id: None | str | Unset = UNSET
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.dataset_version_response import DatasetVersionResponse
+        from ..models.dataset_version_response import (
+            DatasetVersionResponse,  # noqa: PLC0415
+        )
 
         created_at = self.created_at
 
@@ -113,7 +115,9 @@ class DatasetResponse:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.dataset_version_response import DatasetVersionResponse
+        from ..models.dataset_version_response import (
+            DatasetVersionResponse,  # noqa: PLC0415
+        )
 
         d = dict(src_dict)
         created_at = d.pop("created_at")

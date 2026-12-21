@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class UsagePlan(str, Enum):
+class UsagePlan(StrEnum):
     ENTERPRISE = "enterprise"
     FREE = "free"
     PRO = "pro"

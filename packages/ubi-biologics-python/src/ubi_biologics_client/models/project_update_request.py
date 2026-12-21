@@ -38,7 +38,7 @@ class ProjectUpdateRequest:
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.project_update_request_settings_type_0 import (
-            ProjectUpdateRequestSettingsType0,
+            ProjectUpdateRequestSettingsType0,  # noqa: PLC0415
         )
 
         expected_revision = self.expected_revision
@@ -103,7 +103,7 @@ class ProjectUpdateRequest:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.project_update_request_settings_type_0 import (
-            ProjectUpdateRequestSettingsType0,
+            ProjectUpdateRequestSettingsType0,  # noqa: PLC0415
         )
 
         d = dict(src_dict)
